@@ -53,6 +53,14 @@ describe("App routing", () => {
     expect(cta.match(/<a\b/g)).toHaveLength(1);
   });
 
+  it("renders code-built service artwork when brand and motion media fields are empty", async () => {
+    const brandPage = await renderPage("/brand-identity-namibia", defaultSiteContent);
+    const motionPage = await renderPage("/creative-visuals-motion-namibia", defaultSiteContent);
+
+    expect(brandPage.markup).toContain('class="sv-main sv-art sv-art-identity"');
+    expect(motionPage.markup).toContain('class="sv-main sv-art sv-art-motion"');
+  });
+
   it("omits the About portfolio gallery and footer logo", async () => {
     const page = await renderPage("/about", defaultSiteContent);
 
