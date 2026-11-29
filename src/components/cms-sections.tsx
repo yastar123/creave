@@ -24,7 +24,9 @@ export function CmsPageContent({ pageId, children }: { pageId: string; children:
   const [previewSections, setPreviewSections] = useState<CmsSection[] | null>(null);
   const previewFrame = isCmsPreviewFrame();
   const defaults = cmsPageDefaultSections[pageId] ?? [];
-  const source = previewSections ?? query.data?.sections ?? defaults;
+  const source = (previewSections ?? query.data?.sections ?? defaults).filter(
+    (section) => !(pageId === "about" && section.id === "gallery"),
+  );
   const sections = defaults.length
     ? defaults.map((section) => {
       const content = source.find((item) => item.id === section.id);

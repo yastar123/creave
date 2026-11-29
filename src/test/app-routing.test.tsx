@@ -38,6 +38,7 @@ describe("App routing", () => {
     const page = await renderPage("/about", defaultSiteContent);
 
     expect(page.markup).not.toContain("THE STUDIO, IN EXPERIMENTS");
+    expect(page.markup).not.toContain("Room for the unexpected.");
     expect(page.markup).not.toContain("footer-brand-logo");
   });
 

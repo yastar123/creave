@@ -10,6 +10,7 @@ function fieldsFor(pageId: string, sectionId: string) {
 
 describe("editable page content defaults", () => {
   it("provides all copy used by About and Contact pages", () => {
+    expect(getCmsPageDefaultSections("about").some((section) => section.id === "gallery")).toBe(false);
     expect(fieldsFor("about", "hero")).toMatchObject({
       eyebrow: "ABOUT CREVORA",
       buttonLabel: "Start a conversation",
