@@ -590,17 +590,20 @@ a,button { -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 
 /* ───────── Premium layer: editorial type, intro, image reveals, magnetic motion ───────── */
 :root { --font-serif: 'Instrument Serif', 'Times New Roman', serif; --ease-out: cubic-bezier(.16,1,.3,1); --ease-io: cubic-bezier(.76,0,.24,1); }
-h1,h2,h3 { letter-spacing: -0.035em; }
+h1,h2,h3 { letter-spacing: -0.035em; min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
 .hero-title { letter-spacing: -0.055em; font-weight: 400; }
 .intro-head h2,.section-heading h2,.exploration-heading h2,.footer-call h2,.approach-copy h2,.inner-hero h1 { letter-spacing: -0.045em; font-weight: 400; }
+.intro-head h2,.section-heading h2,.exploration-heading h2,.footer-call h2,.approach-copy h2,.inner-hero h1,.split-title { line-height: 1.02; }
+.section-heading,.intro-head,.exploration-heading,.sw-head,.approach-copy,.inner-hero { min-width: 0; }
+.section-heading h2,.intro-head h2,.exploration-heading h2,.sw-head h2,.approach-copy h2,.inner-hero h1 { box-sizing: border-box; max-width: 100%; padding-inline: .04em; margin-inline: -.04em; }
 /* Serif italic accents give the grotesk a human, editorial counterpoint */
 .intro-head h2 span,.section-heading h2 span,.exploration-heading h2 span,.footer-call h2 span,.approach-copy h2 span,.hero-period { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
 .hero-line:nth-child(2) > span { font-family: var(--font-serif); font-style: italic; letter-spacing: -0.03em; }
 .intro-head h2 span,.section-heading h2 span { color: var(--studio-ink); }
 
 /* Headings unmask instead of fading */
-.reveal h2,.reveal h1 { clip-path: inset(0 0 100% 0); transform: translateY(40px); transition: clip-path 1.2s var(--ease-out) .1s, transform 1.2s var(--ease-out) .1s; }
-.reveal.is-visible h2,.reveal.is-visible h1 { clip-path: inset(0 0 -10% 0); transform: none; }
+.reveal h2,.reveal h1 { clip-path: inset(0 0 100% 0); transform: translateY(40px); padding-block: .12em .18em; padding-inline: .06em; margin-block: -.12em -.18em; margin-inline: -.06em; transition: clip-path 1.2s var(--ease-out) .1s, transform 1.2s var(--ease-out) .1s; }
+.reveal.is-visible h2,.reveal.is-visible h1 { clip-path: inset(-.20em -.06em -.24em -.06em); transform: none; }
 
 /* Image curtains + scroll parallax */
 .project-item .project-image-button,.exploration-item .exploration-image { clip-path: inset(14% 8% 14% 8%); transition: clip-path 1.4s var(--ease-io); }
@@ -903,8 +906,8 @@ main > section, .studio-footer { width: 100%; }
 .page-enter { animation: page-in .9s var(--ease) both; }
 @keyframes page-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .reveal { transition-delay: var(--d, 0ms); }
-main section h2.reveal { clip-path: inset(0 0 100% 0); transform: translateY(40px); transition: clip-path 1.1s var(--ease) var(--d,0ms), transform 1.1s var(--ease) var(--d,0ms), opacity .6s var(--ease) var(--d,0ms); }
-main section h2.reveal.is-visible { clip-path: inset(-10% -5% -20% -5%); transform: none; }
+main section h2.reveal { clip-path: inset(0 0 100% 0); transform: translateY(40px); padding-block: .12em .18em; padding-inline: .06em; margin-block: -.12em -.18em; margin-inline: -.06em; transition: clip-path 1.1s var(--ease) var(--d,0ms), transform 1.1s var(--ease) var(--d,0ms), opacity .6s var(--ease) var(--d,0ms); }
+main section h2.reveal.is-visible { clip-path: inset(-.20em -.06em -.24em -.06em); transform: none; }
 .img-reveal { overflow: hidden; }
 .img-reveal img { clip-path: inset(12% 0 0 0); transform: scale(1.12); transition: clip-path 1.3s var(--ease), transform 1.6s var(--ease), filter .6s var(--ease); }
 .img-reveal.is-visible img { clip-path: inset(0 0 0 0); transform: scale(1); }
@@ -1251,7 +1254,7 @@ img[loading="lazy"] { border-radius: inherit; }
 .lh-tabcard video.lh-tab-cover { opacity: .48; transform: none; }
 .lh-tabcard .lh-veil { background: linear-gradient(180deg, color-mix(in oklab, var(--studio-ink) 55%, transparent), transparent 40%, color-mix(in oklab, var(--studio-ink) 45%, transparent)); }
 .lh-tabcard > img.lh-tab-cover { opacity: .48; transform: none; }
-.lh-tabcard h2 { position: relative; font-size: clamp(28px, 3.4vw, 48px); letter-spacing: -0.03em; margin: 0; text-align: center; font-weight: 500; }
+.lh-tabcard h2 { position: relative; z-index: 2; box-sizing: border-box; width: min(620px, calc(100% - 16px)); margin: 0 8px; padding-inline: .04em; text-align: center; font-size: clamp(28px, 3.4vw, 48px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 500; overflow-wrap: normal; }
 .lh-pills { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px; border-radius: var(--r-pill); background: color-mix(in oklab, var(--studio-ink) 35%, transparent); backdrop-filter: blur(16px); }
 .lh-pills button { padding: 10px 16px; border-radius: var(--r-pill); font-size: 13px; color: var(--studio-white); transition: background .3s, color .3s; }
 .lh-pills button.on { background: var(--studio-white); color: var(--studio-ink); }
@@ -1360,7 +1363,7 @@ img[loading="lazy"] { border-radius: inherit; }
 .hv-hero { background: var(--studio-ink); color: var(--studio-white); }
 .hv-hero-masthead { position: relative; }
 .hv-hero-meta { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; line-height: 1.4; padding-bottom: 14px; border-bottom: 1px solid var(--studio-dark-line); }
-.hv-hero h1 { font-family: var(--font-serif); font-size: clamp(50px, 9.8svh, 108px); line-height: .92; letter-spacing: -0.025em; font-weight: 400; margin: 14px 0 0; max-width: 16ch; text-wrap: balance; }
+.hv-hero h1 { box-sizing: border-box; width: 100%; font-family: var(--font-serif); font-size: clamp(50px, 9.8svh, 108px); line-height: 1.02; letter-spacing: -0.025em; font-weight: 400; margin: 14px -0.04em 0; padding-inline: .04em; max-width: 16ch; text-wrap: balance; overflow-wrap: normal; }
 .hv-hero-kicker { margin: 20px 0 0; font-family: var(--font-serif); font-size: clamp(20px, 2vw, 26px); font-style: italic; line-height: 1.1; letter-spacing: -0.01em; color: var(--studio-muted); }
 .hv-hero-blurb { margin: 20px 0 0; max-width: 56ch; font-size: 16px; line-height: 1.55; color: var(--studio-white); }
 .hv-hero-blurb { opacity: 0.92; }
