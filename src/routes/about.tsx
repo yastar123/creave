@@ -17,7 +17,7 @@ export const Route = createFileRoute('/about')({
 });
 
 function About() {
-  return <StudioShell>
+  return <StudioShell darkHeader>
     <CmsPageBlock sectionId="hero"><section className="inner-hero">
       <h1><CmsText sectionId="hero" field="headlineStart">Building Brands</CmsText>{' '}<CmsText sectionId="hero" field="headlineAccent">People Trust,</CmsText>{' '}<CmsText sectionId="hero" field="headlineEnd">Remember, and Choose</CmsText></h1>
       <h2 className="about-hero-statement"><CmsText sectionId="hero" field="body">Branding isn’t about being loud. It’s about clarity, consistency, and being the brand people choose when it matters.</CmsText></h2>

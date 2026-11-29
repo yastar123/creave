@@ -59,7 +59,7 @@ function List({ sectionId, eyebrow, title, intro, items, outro }: { sectionId: s
 
 function BrandIdentity() {
   const whatsappUrl = useConfiguredWhatsapp();
-  return <StudioShell>
+  return <StudioShell darkHeader>
     <CmsPageBlock sectionId="hero"><section className="inner-hero">
       <span className="eyebrow"><CmsText sectionId="hero" field="eyebrow">BRAND IDENTITY & VISUAL SYSTEMS IN NAMIBIA</CmsText></span>
       <h1><CmsText sectionId="hero" field="headingStart">Brand identity &</CmsText><br /><span><CmsText sectionId="hero" field="headingAccent">visual systems</CmsText></span> <CmsText sectionId="hero" field="headingEnd">for business.</CmsText></h1>

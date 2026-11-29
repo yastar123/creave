@@ -24,7 +24,7 @@ function Web() {
   const packages = websiteService?.packages ?? defaultWebsitePackages;
   const faqs = parseSocialMediaFaqs(sections.find(section => section.id === 'faq')?.fields["items"] ?? '');
   const approach = sections.find(section => section.id === 'approach')?.fields;
-  return <StudioShell>
+  return <StudioShell darkHeader>
     <CmsPageBlock sectionId="hero"><section className="inner-hero">
       <span className="eyebrow"><CmsText sectionId="hero" field="eyebrow">BUSINESS WEBSITE DESIGN & DEVELOPMENT IN NAMIBIA</CmsText></span>
       <h1><CmsText sectionId="hero" field="headingStart">Websites that build</CmsText><br /><span><CmsText sectionId="hero" field="headingAccent">trust</CmsText></span> <CmsText sectionId="hero" field="headingEnd">— and business.</CmsText></h1>

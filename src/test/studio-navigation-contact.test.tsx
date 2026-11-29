@@ -93,6 +93,19 @@ describe("public navigation and contact form", () => {
     expect(aboutLink).toHaveAttribute("href", "/about");
   });
 
+  it.each([
+    "/social-media-management-namibia",
+    "/brand-identity-namibia",
+    "/creative-visuals-motion-namibia",
+    "/web-solutions-namibia",
+    "/about",
+    "/contact",
+  ])("uses a light header over the dark hero at %s", async (initialUrl) => {
+    await setupApp(initialUrl);
+    await screen.findByRole("banner");
+    expect(document.querySelector(".studio-header")).toHaveClass("on-dark");
+  });
+
   it("opens the desktop services menu and exposes each service route", async () => {
     await setupApp();
     await screen.findByRole("button", { name: "Open menu" });

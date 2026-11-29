@@ -23,7 +23,7 @@ function Social() {
   const faqItems = parseSocialMediaFaqs(
     useCmsPageSections().find(section => section.id === 'faq')?.fields["items"] ?? '',
   );
-  return <StudioShell>
+  return <StudioShell darkHeader>
     <CmsPageBlock sectionId="hero"><section className="inner-hero">
       <span className="eyebrow"><CmsText sectionId="hero" field="eyebrow">SOCIAL MEDIA MANAGEMENT SERVICES IN NAMIBIA</CmsText></span>
       <h1><CmsText sectionId="hero" field="headingStart">Strategy first.</CmsText><br /><CmsText sectionId="hero" field="headingEnd">Then <span>content.</span></CmsText></h1>

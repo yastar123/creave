@@ -54,7 +54,7 @@ function List({ sectionId, eyebrow, title, intro, items, outro }: { sectionId: s
 
 function CreativeVisualsMotion() {
   const whatsappUrl = useConfiguredWhatsapp();
-  return <StudioShell>
+  return <StudioShell darkHeader>
     <CmsPageBlock sectionId="hero"><section className="inner-hero">
       <span className="eyebrow"><CmsText sectionId="hero" field="eyebrow">CREATIVE VISUALS & MOTION IN NAMIBIA</CmsText></span>
       <h1><CmsText sectionId="hero" field="headingStart">Creative visuals &</CmsText><br /><span><CmsText sectionId="hero" field="headingAccent">motion</CmsText></span> <CmsText sectionId="hero" field="headingEnd">that communicate, not just decorate.</CmsText></h1>

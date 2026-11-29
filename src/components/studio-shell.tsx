@@ -258,7 +258,7 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
-        <header className={`studio-header ${darkHeader ? 'on-dark' : ''} ${servicesOpen ? 'menu-open' : ''}`} data-scrolled={scrolled || undefined}>
+        <header className={`studio-header ${darkHeader ? 'on-dark' : ''} ${scrolled ? 'is-scrolled' : ''} ${servicesOpen ? 'menu-open' : ''}`} data-scrolled={scrolled || undefined}>
           <Link to="/" className="wordmark" aria-label="CREVORA home">
             <img
               className="brand-logo"

@@ -31,7 +31,7 @@ export const Route = createFileRoute('/contact')({
 });
 
 function Contact() {
-  return <StudioShell><ContactPage /></StudioShell>;
+  return <StudioShell darkHeader><ContactPage /></StudioShell>;
 }
 
 function ContactPage() {
