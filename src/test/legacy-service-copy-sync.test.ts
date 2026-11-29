@@ -25,10 +25,16 @@ describe("legacy service copy sync plan", () => {
     const socialFaq = socialSections.find((section) => section.id === "faq")!;
     socialFaq.fields["items"] = "Outdated FAQ|Outdated answer";
     socialFaq.fields["customEditorNote"] = "Keep page field";
+    const aboutSections = getCmsPageDefaultSections("about");
+    aboutSections.find((section) => section.id === "intro")!.fields["paragraph4"] =
+      "Old closing copy.";
+    aboutSections.find((section) => section.id === "direction")!.fields["headlineStart"] =
+      "Old About heading.";
 
     const plan = planLegacyServiceCopySync(items, [
       { page_id: "social-media-management", sections: socialSections },
       { page_id: "web-solutions", sections: getCmsPageDefaultSections("web-solutions") },
+      { page_id: "about", sections: aboutSections },
     ]);
 
     const nextSocial = (plan.collectionItems as typeof items).find(
@@ -61,6 +67,26 @@ describe("legacy service copy sync plan", () => {
       ]),
     );
     expect(plan.changes.some((change) => change.path.includes("services["))).toBe(true);
+    expect(
+      plan.pageUpdates
+        .find((page) => page.pageId === "about")
+        ?.sections as typeof aboutSections,
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: "intro",
+          fields: expect.objectContaining({
+            paragraph4: "We don’t build content for attention. We build content for trust, recall, and long-term growth.",
+          }),
+        }),
+        expect.objectContaining({
+          id: "direction",
+          fields: expect.objectContaining({
+            headlineStart: "Ready to Build Authority, Not Just Attention?",
+          }),
+        }),
+      ]),
+    );
     expect(plan.warnings).toEqual([]);
   });
 
@@ -71,6 +97,7 @@ describe("legacy service copy sync plan", () => {
     const plan = planLegacyServiceCopySync(services, [
       { page_id: "social-media-management", sections: getCmsPageDefaultSections("social-media-management") },
       { page_id: "web-solutions", sections: getCmsPageDefaultSections("web-solutions") },
+      { page_id: "about", sections: getCmsPageDefaultSections("about") },
     ]);
 
     expect(plan.changes).toEqual([]);

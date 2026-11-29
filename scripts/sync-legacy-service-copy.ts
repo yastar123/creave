@@ -22,7 +22,11 @@ const servicePackages = [
   },
   { to: "/web-solutions-namibia", packages: defaultWebsitePackages },
 ];
-const pageIds = ["social-media-management", "web-solutions"] as const;
+const pageSections: Record<string, readonly string[]> = {
+  "social-media-management": ["hero", "intro", "packages", "faq"],
+  "web-solutions": ["hero", "intro", "packages", "faq"],
+  about: ["hero", "intro", "direction"],
+};
 
 function isRecord(value: unknown): value is JsonRecord {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -94,7 +98,7 @@ export function planLegacyServiceCopySync(
   }
 
   const pageUpdates: PageUpdate[] = [];
-  for (const pageId of pageIds) {
+  for (const pageId of Object.keys(pageSections)) {
     const storedPage = pageRows.find((page) => page.page_id === pageId);
     if (!storedPage) {
       warnings.push(`No stored CMS page found for ${pageId}; page copy was skipped.`);
@@ -112,7 +116,7 @@ export function planLegacyServiceCopySync(
     let pageChanged = false;
 
     for (const defaultSection of pageDefaults.filter((item) =>
-      ["hero", "intro", "packages", "faq"].includes(item.id),
+      pageSections[pageId]?.includes(item.id),
     )) {
       const sectionIndex = nextSections.findIndex(
         (item) => isRecord(item) && item["id"] === defaultSection.id,
@@ -171,7 +175,7 @@ async function fetchSnapshot(client: Pool | PoolClient, lockRows = false) {
     `SELECT page_id, sections
      FROM public.cms_pages
      WHERE page_id = ANY($1::varchar[])${lock}`,
-    [pageIds],
+    [Object.keys(pageSections)],
   );
   return {
     collectionRow: collectionResult.rows[0] ?? null,

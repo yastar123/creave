@@ -20,12 +20,15 @@ Delapan revisi klien pada website dan CMS telah diimplementasikan pada baseline 
 - Section "Different by design" menggunakan field CMS untuk heading biasa/italic, label/link CTA, cover image/video, dan alt text.
 - Paket Social Media kini menggunakan default klien: Silver Foundation N$9.900/bulan, Gold Growth N$17.900/bulan, dan Platinum Transformation Ask for pricing; CTA tiap paket dapat diedit.
 - Header dan menu mobile memakai urutan kode Home, Services, About, Contact; submenu Services selalu memuat empat layanan dan tidak diduplikasi dari navbar CMS.
+- Homepage kini berfokus pada hero, empat service cards, CTA kontak/WhatsApp, lalu footer. Industry tabs, Trusted by, Stats, Selected work, Why CREVORA, Process, dan Journal ditunda lewat flag `HOME_SECTIONS_ENABLED`; data serta komponennya tetap tersedia.
+- `/work`, `/social-media-portfolio`, `/journal` dan detail turunannya tetap dapat dibuka langsung, tetapi tidak dipromosikan lewat tautan situs dan memakai `noindex, nofollow`.
+- About mengikuti urutan serta copy yang terbaca pada website lama, tanpa galeri; sumber lama tidak memuat blok `#crevora-services`. Sinkronisasi CMS About tersedia melalui script dry-run dengan backup yang sama.
 - Default Social Media dan Web mengikuti teks website lama. Override database dapat ditinjau dengan `npx tsx scripts/sync-legacy-service-copy.ts`; penerapan eksplisit memerlukan `--apply --backup <new-json-file>`, membuat snapshot sebelum transaksi menulis.
 - Artikel memiliki status draft/published, CRUD terstruktur, slug unik, Markdown editor dengan preview, safe renderer, dan cover melalui media library/upload.
 
 ## 1. Ringkasan Eksekutif
 
-Website CREVORA adalah situs portofolio dan konversi untuk studio kreatif independen di Windhoek, Namibia. Website menjelaskan empat layanan utama CREVORA—social media marketing dan branding, brand identity and visual, creative content and motion, serta web and digital solutions—dan mengarahkan pengunjung untuk berdiskusi melalui formulir, email, telepon, atau WhatsApp.
+Website CREVORA adalah situs fokus layanan dan konversi untuk studio kreatif independen di Windhoek, Namibia. Homepage mengarahkan pengunjung dari hero ke empat service cards, lalu ke Contact atau WhatsApp; About memperkuat positioning studio. Work, social media portfolio, dan Journal ditunda dari promosi situs dan dapat diaktifkan kembali, sementara halaman layanan dan route yang ada tetap dipertahankan.
 
 Website dibangun sebagai aplikasi React yang dirender oleh server Express dan didukung PostgreSQL. TanStack Router mengelola navigasi, Vite menghasilkan bundle client dan SSR, serta CMS bawaan memungkinkan admin mengubah halaman, konten bersama, koleksi publik, media, dan melihat inquiry tanpa sistem CMS pihak ketiga.
 
@@ -33,7 +36,7 @@ Tujuan utama produk:
 
 1. Membentuk persepsi CREVORA sebagai studio kreatif strategis yang premium dan terpercaya.
 2. Menjelaskan layanan secara jelas kepada calon klien di Namibia maupun pasar internasional.
-3. Menampilkan bukti kemampuan melalui proyek, portofolio sosial, dan jurnal.
+3. Menjelaskan kemampuan melalui empat layanan utama tanpa menonjolkan portofolio atau jurnal pada homepage.
 4. Mengubah kunjungan menjadi percakapan bisnis dan inquiry yang tersimpan.
 5. Memberi tim CREVORA kendali konten melalui CMS autentikasi.
 
@@ -93,11 +96,13 @@ Website memberikan satu jalur informasi yang terstruktur, dari positioning, deta
 
 - Website publik responsif dan server-rendered.
 - Empat layanan utama dan halaman spesifik masing-masing.
-- Homepage editorial premium.
-- Halaman About, Services, Work, project detail, social media portfolio, Journal, dan Contact.
-- Artikel jurnal dengan kategori, pagination, dan detail artikel.
+- Homepage yang fokus pada services, dengan hero, service cards, CTA Contact/WhatsApp, dan footer.
+- Section homepage Trusted by, industry tabs, stats, selected work, Why CREVORA, process, dan Journal ditunda/nonaktif melalui `HOME_SECTIONS_ENABLED`; kode, data, dan editor CMS tetap disimpan.
+- Halaman About, Services, Work, project detail, social media portfolio, Journal, dan Contact; Work, social media portfolio, dan Journal tidak dipromosikan dan diberi `noindex`.
+- Urutan menu atas dan mobile tetap di kode: Home, Services (dropdown empat layanan), About, Contact; tidak bergantung pada data navbar CMS.
+- Artikel jurnal dengan kategori, pagination, dan detail artikel tetap tersedia sebagai route langsung yang tidak dipromosikan.
 - Privacy Policy, Terms of Service, custom 404, dan maintenance page.
-- Header, dropdown layanan, mobile menu, footer, shared settings, dan social links.
+- Header dan menu mobile memakai urutan tetap di kode: Home, Services (dropdown empat layanan), About, Contact; footer selalu menyediakan Home, Services, About, Contact, Privacy, dan Terms.
 - CMS untuk halaman, shared globals, collection content, dan media.
 - Admin authentication, dashboard, inbox, dan protected APIs.
 - Penyimpanan inquiry PostgreSQL.
@@ -137,11 +142,11 @@ Website memberikan satu jalur informasi yang terstruktur, dari positioning, deta
 | `/brand-identity-namibia` | Brand identity dan visual systems | Aktif |
 | `/creative-visuals-motion-namibia` | Creative visuals dan motion | Aktif |
 | `/web-solutions-namibia` | Website dan solusi digital | Aktif |
-| `/social-media-portfolio` | Portofolio social media/gallery | Aktif |
-| `/work` | Index proyek terpilih | Aktif |
-| `/work/:slug` | Detail project/case study | Aktif |
-| `/journal` | Index artikel; filter kategori dan pagination | Aktif |
-| `/journal/:slug` | Detail artikel | Aktif |
+| `/social-media-portfolio` | Portofolio social media/gallery | Direct / noindex / tidak ditautkan |
+| `/work` | Index proyek terpilih | Direct / noindex / tidak ditautkan |
+| `/work/:slug` | Detail project/case study | Direct / noindex / tidak ditautkan |
+| `/journal` | Index artikel; filter kategori dan pagination | Direct / noindex / tidak ditautkan |
+| `/journal/:slug` | Detail artikel | Direct / noindex / tidak ditautkan |
 | `/contact` | Kontak dan inquiry form | Aktif |
 | `/privacy-policy` | Kebijakan privasi | Aktif |
 | `/terms` | Terms of service | Aktif |
@@ -158,17 +163,17 @@ Website memberikan satu jalur informasi yang terstruktur, dari positioning, deta
 |---|---|---|
 | Logo CREVORA | `/` | CMS `settings.logo`, fallback `/crevora-logo.png` |
 | Studio note | Teks samping logo | CMS `navbar.studioNote` |
-| Primary navigation | Dikonfigurasi; fallback Services, About, Journal, Contact | CMS `navbar.primaryLinks` |
+| Primary navigation | Home, Services (dropdown 4 layanan), About, Contact | Urutan tetap di kode; tidak membaca menu CMS |
 | Services | Membuka dropdown pada hover, focus, atau keyboard; membuka `/services` | CMS navbar + service collection |
 | Social Media Marketing & Branding | `/social-media-management-namibia` | Service collection |
 | Brand Identity & Visual | `/brand-identity-namibia` | Service collection |
 | Creative Content & Motion | `/creative-visuals-motion-namibia` | Service collection |
 | Web & Digital Solutions | `/web-solutions-namibia` | Service collection |
-| Mobile navigation | Overlay menu; link utama dapat menggunakan konfigurasi khusus | CMS `navbar.mobileLinks` |
+| Mobile navigation | Overlay menu dengan urutan Home, Services, About, Contact | Urutan tetap di kode; tidak membaca menu CMS |
 
 #### Menu mobile
 
-- Menyediakan daftar Home dan primary navigation sebagai fallback.
+- Menggunakan urutan tetap di kode: Home, Services, About, Contact.
 - Services memiliki submenu accordion/dropdown.
 - Setiap service menampilkan nomor urut dan menu note.
 - Overlay memakai penguncian scroll body.
@@ -185,13 +190,13 @@ Footer mengambil empat kelompok data:
 3. Social profile collection atau CMS `footer.socialLinks`.
 4. Shared settings: email, phone, WhatsApp, address, dan hours.
 
-Footer wajib tetap memberikan jalur ke Home, Services, About, Journal, Contact, dan halaman legal meskipun CMS primary links kosong.
+Footer wajib tetap memberikan jalur ke Home, Services, About, Contact, Privacy Policy, dan Terms. Link CMS ke Work, social media portfolio, atau Journal difilter.
 
 ### 6.2 Inventaris halaman lengkap
 
 | Halaman | Komponen utama | Fungsi | Data CMS |
 |---|---|---|---|
-| Home | Hero, services, trusted, industries, stats, work, why, process, journal | Akuisisi dan positioning | Page `home`, globals, collections |
+| Home | Hero, service cards, CTA Contact/WhatsApp, footer | Akuisisi dan positioning berfokus pada layanan | Page `home`, globals, collections |
 | About | Hero, intro, direction, focus, collaboration | Menjelaskan studio dan filosofi | Page `about`, globals |
 | Services | Hero, service showcase, service accordion, work preview | Mengarahkan ke layanan spesifik | Page `services`, service collection |
 | Social Media Management | Hero, visual, intro, packages, FAQ, approach | Menjual Social Media 360° | Page `social-media-management`, services |
@@ -225,11 +230,11 @@ Footer wajib tetap memberikan jalur ke Home, Services, About, Journal, Contact, 
 
 | Area | Fitur | Baseline | Admin |
 |---|---|---|---|
-| Homepage | Hero, services, trusted, industries, stats, work, why, process, journal | Wajib | Edit `home` |
+| Homepage | Hero, services, CTA; Trusted by, industry tabs, stats, work, why, process, journal ditunda via `HOME_SECTIONS_ENABLED` | Wajib | Edit `home` |
 | Navigation | Desktop dropdown, mobile overlay, shared footer | Wajib | Edit globals navbar/footer |
 | Layanan | Ringkasan dan empat halaman detail | Wajib | Edit collections/pages |
-| Portfolio | Project index/detail dan gallery | Wajib | Edit projects/gallery |
-| Jurnal | Filter kategori, pagination, detail artikel | Wajib | Edit articles |
+| Portfolio | Project index/detail dan gallery | Tersedia langsung, tidak dipromosikan | Edit projects/gallery |
+| Jurnal | Filter kategori, pagination, detail artikel | Tersedia langsung, noindex/tidak dipromosikan | Edit articles |
 | Kontak | Validasi, consent, honeypot, WhatsApp handoff | Wajib | Lihat/enquiri dari inbox |
 | CMS | Page/section editor, preview, globals, collections | Wajib | Admin |
 | Media | Upload, list, image/video selection | Wajib | Admin |
@@ -289,18 +294,15 @@ Semua harga dan copy paket dapat dikelola melalui CMS collections.
 
 ### 8.2 Homepage
 
-Homepage terdiri atas section berikut:
+Homepage saat ini terdiri atas section berikut:
 
 1. Full-viewport bold hero menggunakan gambar obsidian lokal atau media CMS.
-2. Brand heading, eyebrow, body, CTA, dan featured project link.
+2. Brand heading dan body; CTA hero nonaktif melalui `HOME_SECTIONS_ENABLED` agar blok kontak penutup menjadi satu-satunya CTA homepage.
 3. Service cards dalam dua kolom editorial; desktop bergantian posisi, mobile caption lalu video.
-4. Trusted by marquee.
-5. Industry tabs.
-6. Studio statistics.
-7. Selected work.
-8. Why CREVORA.
-9. Five-step process.
-10. Latest journal articles.
+4. CTA kontak sederhana dengan tombol Contact dan WhatsApp.
+5. Footer.
+
+Section Trusted by, industry tabs, studio statistics, Selected work, Why CREVORA, process, dan Journal tetap tersimpan di kode/data tetapi nonaktif lewat `HOME_SECTIONS_ENABLED`.
 
 #### Kebutuhan hero
 

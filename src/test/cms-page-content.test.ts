@@ -13,12 +13,19 @@ describe("editable page content defaults", () => {
     expect(getCmsPageDefaultSections("about").some((section) => section.id === "gallery")).toBe(false);
     expect(fieldsFor("about", "hero")).toMatchObject({
       eyebrow: "ABOUT CREVORA",
-      buttonLabel: "Start a conversation",
+      headlineStart: "Building Brands",
+      headlineAccent: "People Trust,",
+      headlineEnd: "Remember, and Choose",
+      buttonLabel: "Start a Private Discussion",
     });
-    expect(fieldsFor("about", "intro")).toMatchObject({ eyebrow: "WHO WE ARE" });
+    expect(fieldsFor("about", "intro")).toMatchObject({
+      eyebrow: "WHO WE ARE",
+      paragraph4: "We don’t build content for attention. We build content for trust, recall, and long-term growth.",
+    });
     expect(fieldsFor("about", "direction")).toMatchObject({
       eyebrow: "OUR DIRECTION",
-      buttonLabel: "Collaborate with us",
+      headlineStart: "Ready to Build Authority, Not Just Attention?",
+      buttonLabel: "Start a Private Discussion",
       item0Title: "Our Direction",
       item2Title: "Collaborate with Us",
     });
