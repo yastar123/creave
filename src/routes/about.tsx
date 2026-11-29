@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowUpRight } from 'lucide-react';
 import { StudioShell, useConfiguredWhatsapp } from '@/components/studio-shell';
-import { StudioGallery } from '@/components/studio-gallery';
 import { Button } from '@/components/ui/button';
 import { CmsPageBlock, CmsText } from '@/components/cms-sections';
 import { pageHead } from '@/lib/studio-utils';
@@ -49,7 +48,5 @@ function About() {
         <Button variant="studioLight" asChild><Link to="/contact"><CmsText sectionId="direction" field="buttonLabel">Collaborate with us</CmsText> <ArrowUpRight /></Link></Button>
       </div>
     </section></CmsPageBlock>
-
-    <CmsPageBlock sectionId="gallery"><StudioGallery /></CmsPageBlock>
   </StudioShell>;
 }

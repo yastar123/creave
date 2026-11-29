@@ -434,8 +434,6 @@ a,button { -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 .footer-nav div { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 .footer-nav a { color: var(--studio-white); }
 .footer-nav a:hover { color: var(--studio-signal); }
-.footer-wordmark { margin: 55px 0 44px; }
-.footer-brand-logo { width: 100%; height: auto; display: block; }
 .footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 10px var(--font-detail); color: var(--studio-muted); }
 .whatsapp-fab { position: fixed; right: 20px; bottom: 20px; z-index: 35; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--studio-signal); color: var(--studio-ink); box-shadow: 0 4px 16px color-mix(in oklab,var(--studio-ink) 12%,transparent); transition: transform .3s; }
 .whatsapp-fab span { display: none; }
@@ -578,7 +576,6 @@ a,button { -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   .footer-email { font-size: 24px; }
   .footer-middle { flex-direction: column; align-items: stretch; }
   .footer-whatsapp { justify-content: center; }
-  .footer-wordmark { margin: 35px 0; }
   .footer-bottom { font-size: 9px; flex-wrap: wrap; }
   .whatsapp-fab { right: 14px; bottom: 14px; width: 44px; height: 44px; }
 }
@@ -986,23 +983,16 @@ a:hover > .roll, a:focus-visible > .roll { transform: translateY(-100%); }
 .fx-curtain span { position: relative; z-index: 1; }
 @keyframes col-wipe { 0%, 40% { transform: scaleY(1); transform-origin: top; } 100% { transform: scaleY(0); transform-origin: top; } }
 
-/* Footer wordmark rises from a mask */
-.footer-wordmark { overflow: hidden; }
-.footer-wordmark img { transform: translateY(var(--fw, 0%)); transition: transform 1.6s var(--ease-out); }
-
 /* Motion choreography: short, staggered gestures rather than perpetual effects. */
 .motion-heading.motion-heading,
 main section h2.motion-heading.reveal,
 .reveal h2.motion-heading { clip-path: none; transform: none; opacity: 1; transition: none; }
-.motion-heading .motion-word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .15em; margin-bottom: -.15em; font: inherit; color: inherit; }
+.motion-heading .motion-word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .12em .04em .22em; margin: -.12em -.04em -.22em; font: inherit; color: inherit; }
 .motion-heading .motion-word { display: inline-block; font: inherit; color: inherit; transform: translate3d(0, 115%, 0) rotate(3deg); transform-origin: left bottom; opacity: 0; transition: transform .95s var(--ease-out) var(--word-delay, 0ms), opacity .55s var(--ease-out) var(--word-delay, 0ms); }
 .motion-heading.is-typeset-visible .motion-word { transform: none; opacity: 1; }
 .hero-line:nth-child(3) > span { animation-delay: .38s; }
 .hero-bottom { animation: welcome-in .9s .7s var(--ease-out) both; }
 .is-intro .hero-bottom { animation-play-state: paused; }
-.footer-wordmark.reveal { opacity: 1; transform: none; }
-.footer-wordmark.reveal img { transform: translateY(110%); }
-.footer-wordmark.reveal.is-visible img { transform: none; }
 .service-body { animation: service-unfold .5s var(--ease-out) both; transform-origin: top; }
 @keyframes service-unfold { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 .menu-overlay nav > a { animation: menu-link-in .75s var(--ease-out) both; }
@@ -1027,7 +1017,7 @@ a:hover > .roll::after, a:focus-visible > .roll::after { transform: translateY(0
   .services-menu-list li:hover { transform: translateX(5px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .motion-heading .motion-word, .footer-wordmark.reveal img { transform: none !important; opacity: 1 !important; }
+  .motion-heading .motion-word { transform: none !important; opacity: 1 !important; }
   .img-reveal { clip-path: none !important; }
   .img-reveal img { scale: 1 !important; }
   .roll-label, .roll::after { transition: none; }

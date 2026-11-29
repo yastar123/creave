@@ -133,7 +133,6 @@ export function BoldServices() {
 export function BoldTrusted() {
   const { trustedBy } = useSiteContent();
   const sections = useCmsPageSections();
-  if (!trustedBy.length) return null;
   const trustedSection = sections.find(section => section.id === 'trusted');
   const loop = [...trustedBy, ...trustedBy].map(client => {
     const media = resolveCmsMedia({ image: client.logo }, client.name, parseCmsMediaOverrides(trustedSection?.fields["mediaItems"]));

@@ -33,4 +33,18 @@ describe("App routing", () => {
       title: "Let’s Talk About Your Brand — CREVORA",
     });
   });
+
+  it("omits the About portfolio gallery and footer logo", async () => {
+    const page = await renderPage("/about", defaultSiteContent);
+
+    expect(page.markup).not.toContain("THE STUDIO, IN EXPERIMENTS");
+    expect(page.markup).not.toContain("footer-brand-logo");
+  });
+
+  it("renders Trusted by CMS copy even before client records are added", async () => {
+    const page = await renderPage("/", defaultSiteContent);
+
+    expect(page.markup).toContain("Trusted by businesses across Namibia");
+    expect(page.markup).toContain("Businesses across Namibia");
+  });
 });

@@ -149,7 +149,6 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
       const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
       el.style.setProperty('--d', `${Math.min(siblings.indexOf(el), 6) * 80}ms`);
     });
-    document.querySelector('.footer-wordmark')?.classList.add('reveal');
     const items = document.querySelectorAll('.reveal, .img-reveal');
     const io = new IntersectionObserver(
       (entries) =>
@@ -433,19 +432,6 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
                 <span key={i}>{cmsGlobals.footer['marqueeText'] || 'Strategy meets craft — Brands that stay —'}</span>
               ))}
             </div>
-          </div>
-          <div className="footer-wordmark" aria-hidden="true">
-            <img
-              className="footer-brand-logo"
-              src={logo}
-              alt=""
-              width={700}
-              height={115}
-              loading="lazy"
-              onError={(event) => {
-                if (event.currentTarget.getAttribute('src') !== '/crevora-logo.png') event.currentTarget.src = '/crevora-logo.png';
-              }}
-            />
           </div>
           <div className="footer-bottom">
             <span>

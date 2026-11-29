@@ -4,6 +4,7 @@ import { RouterProvider } from "@tanstack/react-router";
 
 import { getRouter } from "./router";
 import { siteContentSchema } from "./lib/site-content-shared";
+import { defaultSiteContent } from "./lib/studio-content";
 import "./styles.css";
 
 const rootElement = document.getElementById("root");
@@ -13,11 +14,9 @@ if (!rootElement) {
 }
 
 const contentElement = document.getElementById("crevora-site-content");
-if (!contentElement?.textContent) {
-  throw new Error("The initial site content could not be loaded from PostgreSQL.");
-}
-
-const siteContent = siteContentSchema.parse(JSON.parse(contentElement.textContent));
+const siteContent = contentElement?.textContent
+  ? siteContentSchema.parse(JSON.parse(contentElement.textContent))
+  : defaultSiteContent;
 const router = getRouter(siteContent);
 
 void router.load().then(
