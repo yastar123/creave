@@ -308,14 +308,57 @@ describe("CMS collection API", () => {
     expect(seeded.services[0]?.packages).toEqual(existingPackages);
   });
 
-  it("keeps supplied Social Media default package features empty until verified copy is provided", () => {
+  it("seeds only the supplied Social Media package features", () => {
     const socialService = defaultSiteContent.services.find(
       (service) => service.to === "/social-media-management-namibia",
     );
     expect(socialService?.packages?.map(({ name, features }) => ({ name, features }))).toEqual([
-      { name: "Silver Foundation", features: [] },
-      { name: "Gold Growth", features: [] },
-      { name: "Platinum Transformation", features: [] },
+      {
+        name: "Silver Foundation",
+        features: [
+          "7 Strategic Narrative Videos (IG Reels & TikTok)",
+          "5 Premium Brand Visuals (IG Feed)",
+          "2 Platform Mirroring (IG & TikTok)",
+          "Strategic Content Planning & Monthly Calendar",
+          "Trend, Ideas & Audience Research",
+          "Persuasive Scripting & Storytelling",
+          "Community Management (DM & Comments response within 48h)",
+          "SEO Caption Copywriting & Hashtag Strategy",
+          "Performance Monitoring & Insight Reporting",
+          "2 Revision Sessions",
+        ],
+      },
+      {
+        name: "Gold Growth",
+        features: [
+          "12 Strategic Narrative Videos (IG Reels & TikTok)",
+          "10 Premium Brand Visuals (IG Feed & Facebook)",
+          "3 Platform (IG, TikTok, Facebook)",
+          "Strategic Ad Management (N$ 1000 Ad Spend Included)",
+          "Interactive Story Engagement Strategy (Polls, Q&A, CTA & Conversations)",
+          "Audience Personas & Targeting Strategy",
+          "Strategic Content Planning & Monthly Calendar",
+          "Trend, Ideas & Audience Research",
+          "Persuasive Scripting & Storytelling",
+          "Community Management (DM & Comments response within 48h)",
+          "SEO Caption Copywriting & Hashtag Strategy",
+        ],
+      },
+      {
+        name: "Platinum Transformation",
+        features: [
+          "18 Strategic Narrative Videos (IG Reels & TikTok)",
+          "2 High-Value Strategic Carousels (Multi-slide Brand Storytelling)",
+          "10 Premium Brand Visuals (IG Feed & Facebook)",
+          "Full Brand Positioning Strategy (USP, Brand Promise, Competitive Positioning)",
+          "Brand Messaging Framework",
+          "Storytelling Roadmap",
+          "Advanced Community Management",
+          "Influencer & UGC Collaboration Strategy",
+          "Full Campaign Planning (Seasonal Activations, Strategic Giveaways, & Promotional Tie-ins)",
+          "4 Revision Sessions",
+        ],
+      },
     ]);
   });
 });
