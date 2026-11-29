@@ -272,4 +272,50 @@ describe("CMS collection API", () => {
     await initializeSiteContent(pool, defaultSiteContent);
     expect(seeded.services[0]?.packages).toEqual([]);
   });
+
+  it("preserves existing social media package overrides during initialization", async () => {
+    const seeded = JSON.parse(JSON.stringify(defaultSiteContent)) as SiteContent;
+    const existingPackages = [
+      {
+        name: "Social Media 360°",
+        price: "Client-specific quote",
+        period: "per campaign",
+        description: "Existing saved package copy",
+        features: ["Existing approved deliverable"],
+        featured: true,
+        badge: "Existing badge",
+      },
+    ];
+    seeded.services[0] = { ...seeded.services[0]!, packages: existingPackages };
+    const pool = {
+      query: async (sql: string, values?: unknown[]) => {
+        if (sql.includes("INSERT INTO public.cms_content_collections")) return { rows: [] };
+        if (sql.includes("SELECT collection_key, items")) {
+          return {
+            rows: Object.entries(seeded).map(([collection_key, items]) => ({ collection_key, items })),
+          };
+        }
+        if (sql.includes("UPDATE public.cms_content_collections")) {
+          const key = String(values?.[0] ?? "") as keyof SiteContent;
+          seeded[key] = JSON.parse(String(values?.[1] ?? "[]")) as never;
+          return { rows: [] };
+        }
+        return { rows: [] };
+      },
+    } as unknown as Pool;
+
+    await initializeSiteContent(pool, defaultSiteContent);
+    expect(seeded.services[0]?.packages).toEqual(existingPackages);
+  });
+
+  it("keeps supplied Social Media default package features empty until verified copy is provided", () => {
+    const socialService = defaultSiteContent.services.find(
+      (service) => service.to === "/social-media-management-namibia",
+    );
+    expect(socialService?.packages?.map(({ name, features }) => ({ name, features }))).toEqual([
+      { name: "Silver Foundation", features: [] },
+      { name: "Gold Growth", features: [] },
+      { name: "Platinum Transformation", features: [] },
+    ]);
+  });
 });

@@ -73,10 +73,7 @@ export async function initializeSiteContent(pool: Pool, defaults: SiteContent) {
   for (const row of existing.rows) {
     const migratedAssets = replaceLegacyAssetReferences(row.items, legacyImageReplacements);
     const migrated = row.collection_key === "services"
-      ? restoreLegacySocialMediaPackages(
-          restoreMissingSocialMediaPackage(migratedAssets, validated),
-          validated,
-        )
+      ? restoreMissingSocialMediaPackage(migratedAssets, validated)
       : migratedAssets;
     if (JSON.stringify(migrated) === JSON.stringify(row.items)) continue;
     await pool.query(
@@ -105,27 +102,6 @@ function restoreMissingSocialMediaPackage(value: unknown, defaults: SiteContent)
       ...(Object.prototype.hasOwnProperty.call(service, "price") ? {} : { price: defaultService.price }),
       packages: defaultService.packages,
     };
-  });
-}
-
-function restoreLegacySocialMediaPackages(value: unknown, defaults: SiteContent): unknown {
-  if (!Array.isArray(value)) return value;
-  const defaultService = defaults.services.find((service) => service.to === "/social-media-management-namibia");
-  if (!defaultService?.packages?.length) return value;
-
-  return value.map((item) => {
-    if (!item || typeof item !== "object" || Array.isArray(item)) return item;
-    const service = item as Record<string, unknown>;
-    if (service["to"] !== defaultService.to || !Array.isArray(service["packages"])) return item;
-
-    const packages = service["packages"] as unknown[];
-    const isLegacyDefault = packages.length === 1
-      && typeof packages[0] === "object"
-      && packages[0] !== null
-      && (packages[0] as Record<string, unknown>)["name"] === "Social Media 360°";
-    if (!isLegacyDefault) return item;
-
-    return { ...service, packages: defaultService.packages };
   });
 }
 
