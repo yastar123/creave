@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+
+import { getCmsPageDefaultSections } from "@/lib/cms-page-defaults";
+import { defaultSiteContent, defaultWebsitePackages } from "@/lib/studio-content";
+import { planLegacyServiceCopySync } from "../../scripts/sync-legacy-service-copy";
+
+describe("legacy service copy sync plan", () => {
+  it("plans only requested service text changes and keeps unrelated custom fields", () => {
+    const items = structuredClone(defaultSiteContent.services);
+    const social = items.find((item) => item.to === "/social-media-management-namibia")!;
+    const socialGold = social.packages!.find((pkg) => pkg.name === "Gold Growth")!;
+    socialGold.features = ["Legacy Gold feature"];
+    (social.packages as unknown[]).push(
+      { name: "Custom Add-on", features: ["Approved custom item"] },
+      "Legacy malformed entry",
+    );
+    const socialRecord = social as typeof social & { customNote?: string };
+    socialRecord.customNote = "Keep this field";
+
+    const web = items.find((item) => item.to === "/web-solutions-namibia")!;
+    const webRecord = web as typeof web & { packages: typeof defaultWebsitePackages };
+    webRecord.packages = [{ ...defaultWebsitePackages[1]!, badge: "Old badge" }];
+
+    const socialSections = getCmsPageDefaultSections("social-media-management");
+    const socialFaq = socialSections.find((section) => section.id === "faq")!;
+    socialFaq.fields["items"] = "Outdated FAQ|Outdated answer";
+    socialFaq.fields["customEditorNote"] = "Keep page field";
+
+    const plan = planLegacyServiceCopySync(items, [
+      { page_id: "social-media-management", sections: socialSections },
+      { page_id: "web-solutions", sections: getCmsPageDefaultSections("web-solutions") },
+    ]);
+
+    const nextSocial = (plan.collectionItems as typeof items).find(
+      (item) => item.to === "/social-media-management-namibia",
+    )!;
+    expect(nextSocial.packages?.find((pkg) => pkg.name === "Gold Growth")?.features).toHaveLength(13);
+    expect(nextSocial.packages).toContainEqual({
+      name: "Custom Add-on",
+      features: ["Approved custom item"],
+    });
+    expect(nextSocial.packages).toContain("Legacy malformed entry");
+    expect((nextSocial as typeof nextSocial & { customNote?: string }).customNote).toBe(
+      "Keep this field",
+    );
+    expect(
+      plan.pageUpdates
+        .find((page) => page.pageId === "social-media-management")
+        ?.sections as typeof socialSections,
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: "faq",
+          fields: expect.objectContaining({
+            items: getCmsPageDefaultSections("social-media-management").find(
+              (section) => section.id === "faq",
+            )?.fields["items"],
+            customEditorNote: "Keep page field",
+          }),
+        }),
+      ]),
+    );
+    expect(plan.changes.some((change) => change.path.includes("services["))).toBe(true);
+    expect(plan.warnings).toEqual([]);
+  });
+
+  it("produces no changes when database content already matches the code defaults", () => {
+    const services = structuredClone(defaultSiteContent.services);
+    services.find((item) => item.to === "/web-solutions-namibia")!.packages =
+      structuredClone(defaultWebsitePackages);
+    const plan = planLegacyServiceCopySync(services, [
+      { page_id: "social-media-management", sections: getCmsPageDefaultSections("social-media-management") },
+      { page_id: "web-solutions", sections: getCmsPageDefaultSections("web-solutions") },
+    ]);
+
+    expect(plan.changes).toEqual([]);
+    expect(plan.pageUpdates).toEqual([]);
+  });
+});

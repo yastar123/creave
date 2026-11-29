@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { Pool } from "pg";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { defaultSiteContent } from "@/lib/studio-content";
+import { defaultSiteContent, defaultWebsitePackages } from "@/lib/studio-content";
 import type { SiteContent } from "@/lib/site-content-shared";
 import { initializeSiteContent, registerCmsRoutes } from "../../server/cms";
 
@@ -308,6 +308,41 @@ describe("CMS collection API", () => {
     expect(seeded.services[0]?.packages).toEqual(existingPackages);
   });
 
+  it("uses the supplied Social Media and Web package copy as defaults", () => {
+    const socialPackages = defaultSiteContent.services.find(
+      (service) => service.to === "/social-media-management-namibia",
+    )?.packages ?? [];
+    const gold = socialPackages.find((pkg) => pkg.name === "Gold Growth");
+    expect(gold?.features).toHaveLength(13);
+    expect(gold?.features).toContain(
+      "Audience Persona & Targeting Strategy",
+    );
+    expect(gold?.features).toContain(
+      "Performance Monitoring, Insight Reporting & Next-Month Optimization Plan",
+    );
+    expect(gold?.features).toContain("3 Revision Sessions");
+
+    const webPackages = defaultWebsitePackages;
+    expect(webPackages).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: "Silver Website",
+          price: "N$12900",
+          period: "One-Time Investment",
+        }),
+        expect.objectContaining({
+          name: "Gold Growth",
+          period: "One-Time Investment",
+          badge: "MOST POPULAR",
+        }),
+        expect.objectContaining({
+          name: "Bespoke Web Solutions",
+          price: "Price on Request",
+        }),
+      ]),
+    );
+  });
+
   it("seeds only the supplied Social Media package features", () => {
     const socialService = defaultSiteContent.services.find(
       (service) => service.to === "/social-media-management-namibia",
@@ -336,12 +371,14 @@ describe("CMS collection API", () => {
           "3 Platform (IG, TikTok, Facebook)",
           "Strategic Ad Management (N$ 1000 Ad Spend Included)",
           "Interactive Story Engagement Strategy (Polls, Q&A, CTA & Conversations)",
-          "Audience Personas & Targeting Strategy",
+          "Audience Persona & Targeting Strategy",
           "Strategic Content Planning & Monthly Calendar",
           "Trend, Ideas & Audience Research",
           "Persuasive Scripting & Storytelling",
           "Community Management (DM & Comments response within 48h)",
           "SEO Caption Copywriting & Hashtag Strategy",
+          "Performance Monitoring, Insight Reporting & Next-Month Optimization Plan",
+          "3 Revision Sessions",
         ],
       },
       {

@@ -1,9 +1,12 @@
 import type { SiteContent } from "./site-content-shared";
+import { defaultSocialMediaPackages } from "./service-packages";
 
 import socialVisual from "@/assets/svc-social.webp";
 import motionVisual from "@/assets/svc-motion.webp";
 import webVisual from "@/assets/svc-web.webp";
 import obsidianVisual from "@/assets/hero-obsidian.webp";
+
+export { defaultSocialMediaPackages, defaultWebsitePackages } from "./service-packages";
 
 const mora = obsidianVisual;
 const stride = webVisual;
@@ -19,141 +22,11 @@ export const gallery = [
   { title: 'Form', category: 'Visual exploration', image: chrome, alt: 'Sculptural silver chrome ribbons' },
 ];
 
-export const defaultSocialMediaPackages = [
-  {
-    name: 'Silver Foundation',
-    price: 'N$ 9900',
-    period: '/month',
-    description: 'Perfect for startups establishing a professional digital presence.',
-    ctaLabel: 'Request Private Discussion',
-    features: [
-      '7 Strategic Narrative Videos (IG Reels & TikTok)',
-      '5 Premium Brand Visuals (IG Feed)',
-      '2 Platform Mirroring (IG & TikTok)',
-      'Strategic Content Planning & Monthly Calendar',
-      'Trend, Ideas & Audience Research',
-      'Persuasive Scripting & Storytelling',
-      'Community Management (DM & Comments response within 48h)',
-      'SEO Caption Copywriting & Hashtag Strategy',
-      'Performance Monitoring & Insight Reporting',
-      '2 Revision Sessions',
-    ],
-  },
-  {
-    name: 'Gold Growth',
-    price: 'N$ 17900',
-    period: '/month',
-    description: 'Designed for ambitious brands ready to scale with a data-driven strategy.',
-    ctaLabel: 'Request Private Discussion',
-    features: [
-      '12 Strategic Narrative Videos (IG Reels & TikTok)',
-      '10 Premium Brand Visuals (IG Feed & Facebook)',
-      '3 Platform (IG, TikTok, Facebook)',
-      'Strategic Ad Management (N$ 1000 Ad Spend Included)',
-      'Interactive Story Engagement Strategy (Polls, Q&A, CTA & Conversations)',
-      'Audience Personas & Targeting Strategy',
-      'Strategic Content Planning & Monthly Calendar',
-      'Trend, Ideas & Audience Research',
-      'Persuasive Scripting & Storytelling',
-      'Community Management (DM & Comments response within 48h)',
-      'SEO Caption Copywriting & Hashtag Strategy',
-    ],
-  },
-  {
-    name: 'Platinum Transformation',
-    price: 'Ask for pricing',
-    description: 'The ultimate solution for market leaders seeking total brand transformation.',
-    ctaLabel: 'Request Private Discussion',
-    features: [
-      '18 Strategic Narrative Videos (IG Reels & TikTok)',
-      '2 High-Value Strategic Carousels (Multi-slide Brand Storytelling)',
-      '10 Premium Brand Visuals (IG Feed & Facebook)',
-      'Full Brand Positioning Strategy (USP, Brand Promise, Competitive Positioning)',
-      'Brand Messaging Framework',
-      'Storytelling Roadmap',
-      'Advanced Community Management',
-      'Influencer & UGC Collaboration Strategy',
-      'Full Campaign Planning (Seasonal Activations, Strategic Giveaways, & Promotional Tie-ins)',
-      '4 Revision Sessions',
-    ],
-  },
-];
-
 export const services = [
   { title: 'Social Media Marketing & Branding', to: '/social-media-management-namibia', menuNote: 'Core focus — strategy, short-form video, management', short: 'Social Media Marketing\n& Branding', description: 'Our core focus. We build your brand on social media through strategy, organic short-form video for Instagram Reels and TikTok, content planning, management and reporting — so the right audience finds you and turns into real business.', tags: ['Strategy & positioning', 'Organic short-form video', 'Management & reporting'], detail: 'From brand positioning, content pillars and recurring series to production, community engagement and performance analysis, every creative decision is tied to your business goals.', price: 'Price on request', packages: defaultSocialMediaPackages },
   { title: 'Brand Identity & Visual', to: '/brand-identity-namibia', menuNote: 'Logo systems, guidelines, rebranding', short: 'Brand Identity\n& Visual', description: 'We build or refine the visual identity of your business — logo systems, colour, typography direction, graphic elements and brand guidelines.', tags: ['Logo systems', 'Brand guidelines', 'Rebranding'], detail: 'A coherent identity applied across your business communication, designed to work wherever your brand shows up.' },
   { title: 'Creative Content & Motion', to: '/creative-visuals-motion-namibia', menuNote: 'Campaign assets, video and motion', short: 'Creative Content\n& Motion', description: 'Social media designs, campaign assets, short-form video, editing and motion graphics that help your brand communicate with more impact.', tags: ['Campaign assets', 'Video editing', 'Motion graphics'], detail: 'We shape creative concepts, visuals and motion around your story, audience and project scope.' },
   { title: 'Web & Digital Solutions', to: '/web-solutions-namibia', menuNote: 'Business websites and landing pages', short: 'Web & Digital\nSolutions', description: 'Business websites, landing pages and responsive digital solutions that give your brand a clear, professional home online.', tags: ['Business websites', 'Landing pages', 'Responsive design'], detail: 'Clear structure, intentional design and mobile-first development within the scope of each project.' },
-];
-export const defaultWebsitePackages = [
-  {
-    name: 'Silver Website',
-    price: 'N$ 12 900',
-    period: 'one-time',
-    description: 'A clean, professional website to build trust and help small businesses get online.',
-    features: [
-      'Complete Website Setup Up to 5 Pages (Home, About, Services, Contact, Portfolio/Projects)',
-      'Mobile & Tablet Responsive',
-      'Free Domain (.com, .net, .cc, .store) & secure hosting for 1 Year',
-      'Basic SEO Setup & Google Search Integration',
-      'Modern Design with Motion',
-      'SSL Certificate for secure browsing',
-      'WhatsApp Instant Chat, Email & Social Media Integration',
-      'Fast Loading Speed',
-      'Flexible, No-Lock-In Platforms',
-      '1 Premium Strategic Hero Banner',
-      'Easy Content Dashboard',
-      '30-Day Post-Launch Priority Support',
-      '2 Complimentary Content Refinements (within 30 days of launch)',
-    ],
-  },
-  {
-    name: 'Gold Growth',
-    price: 'N$ 18 900',
-    period: 'one-time',
-    featured: true,
-    badge: 'Most Popular',
-    description: 'For businesses ready to scale and turn their website into a marketing engine.',
-    features: [
-      'Complete Website Setup Up to 7 Pages',
-      'Professional Product/Service Catalog (Perfect for Car Dealers, Property Listings, or Portfolios)',
-      'Free Domain (.com, .net, .cc, .store) & secure hosting for 1 Year',
-      'Mobile & Tablet Responsive',
-      'Custom Business Email Setup (Up to 5 @yourbrand.com)',
-      'Automated ticketing system for professional customer service (If Required)',
-      'Website Live Chat Integration (If Required)',
-      'Real-Time Reporting Page',
-      'Full Website Copywriting',
-      'Advanced SEO Strategy & Google Search Integration',
-      'Modern Design with Interactive Elements & Advanced Motion Experience',
-      'SSL Certificate for secure browsing',
-      'WhatsApp Instant Chat, Email & Social Media Integration',
-      'Fast Loading Speed',
-      'Flexible, No-Lock-In Platforms',
-      '2 Premium Strategic Hero Banner',
-      'Easy Content Dashboard',
-      '60-Day Post-Launch Priority Support',
-      '3 Complimentary Content Refinements (within 30 days of launch)',
-    ],
-  },
-  {
-    name: 'Bespoke Web Solutions',
-    price: 'Price on request',
-    period: '',
-    description: 'Custom-built websites for businesses with complex needs and long-term growth goals.',
-    features: [
-      'Unlimited Pages & Sections',
-      'Unlimited Professional Email Accounts',
-      'Custom-Built Business Logic',
-      'Complex System Integration',
-      'Priority Security & Advanced Maintenance',
-      'Backup & Recovery Setup',
-      'Third-Party API & Software Connectivity',
-      'Custom Admin Training & Documentation',
-      'Future-Proof Scalable Architecture',
-      'Custom Marketplace & Platform Solutions',
-    ],
-  },
 ];
 export type Project = { slug: string; name: string; client: string; year: string; category: string; services: string[]; image: string; alt: string; title: string; description: string; challenge: string; approach: string; result: string; gallery: { image: string; alt: string }[] };
 // Placeholder portfolio content (dummy) until real case studies are supplied.

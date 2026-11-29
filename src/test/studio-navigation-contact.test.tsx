@@ -123,8 +123,8 @@ describe("public navigation and contact form", () => {
   it("renders customized desktop/mobile navigation and footer content", async () => {
     await setupApp("/", {
       navbar: {
-        primaryLinks: "Studio|/about",
-        mobileLinks: "Start|/contact",
+        primaryLinks: "Home|/\nStudio|/about\nHome again|/\nJournal|/journal",
+        mobileLinks: "Start|/contact\nHome|/\nHome again|/",
         studioNote: "Thoughtful work.\nBuilt with intent.",
         menuDescription: "A creative team for your next chapter.",
         whatsappLabel: "Message the studio",
@@ -146,7 +146,20 @@ describe("public navigation and contact form", () => {
     });
 
     await screen.findByText("Thoughtful work.");
-    expect(document.querySelector(".desktop-nav a[href='/about']")).toHaveTextContent("Studio");
+    const desktopNav = document.querySelector(".desktop-nav");
+    expect(
+      Array.from(desktopNav!.children).map((item) => ({
+        title: item.querySelector(".roll-label")?.textContent,
+        href: item.matches("a")
+          ? item.getAttribute("href")
+          : item.querySelector("a")?.getAttribute("href"),
+      })),
+    ).toEqual([
+      { title: "Home", href: "/" },
+      { title: "Services", href: "/services" },
+      { title: "About", href: "/about" },
+      { title: "Contact", href: "/contact" },
+    ]);
     expect(document.querySelector(".header-studio-note")).toHaveTextContent("Thoughtful work.");
     expect(screen.getByText("Footer studio story.")).toBeInTheDocument();
     expect(screen.getByText("Built in Windhoek.")).toBeInTheDocument();
@@ -161,7 +174,19 @@ describe("public navigation and contact form", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Open menu" }));
     const menu = screen.getByRole("dialog", { name: "Navigation menu" });
-    expect(within(menu).getByRole("link", { name: /Start/ })).toHaveAttribute("href", "/contact");
+    const mobileNav = within(menu).getByRole("navigation", { name: "Mobile navigation" });
+    expect(
+      within(mobileNav).getAllByRole("link").map((link) => ({
+        title: link.textContent?.trim().replace(/^0\d/, ""),
+        href: link.getAttribute("href"),
+      })),
+    ).toEqual([
+      { title: "Home", href: "/" },
+      { title: "Services", href: "/services" },
+      { title: "About", href: "/about" },
+      { title: "Contact", href: "/contact" },
+    ]);
+    expect(within(mobileNav).queryByRole("link", { name: /Start|Home again|Journal/ })).not.toBeInTheDocument();
     expect(within(menu).getByText(/A creative team for your next chapter/)).toBeInTheDocument();
     expect(within(menu).getByRole("link", { name: /Message the studio/ })).toBeInTheDocument();
   });

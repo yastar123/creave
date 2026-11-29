@@ -13,9 +13,16 @@ import { CMS_PREVIEW_MESSAGE, isCmsPreviewFrame, isCmsPreviewUpdate } from '@/li
 import { useSiteContent } from '@/lib/site-content-context';
 import { resolveSocialProfiles } from '@/lib/social-profile-links';
 import { SiteMedia } from '@/components/site-media';
+import { services as defaultServices } from '@/lib/studio-content';
 
 export const whatsapp = 'https://wa.me/264815781719?text=Hi%20CREVORA%2C%20I%27d%20love%20to%20talk%20about%20my%20brand.';
 const nav = [
+  { title: 'Home', to: '/' },
+  { title: 'Services', to: '/services' },
+  { title: 'About', to: '/about' },
+  { title: 'Contact', to: '/contact' },
+] as const;
+const footerNav = [
   { title: 'Services', to: '/services' },
   { title: 'About', to: '/about' },
   { title: 'Journal', to: '/journal' },
@@ -93,16 +100,19 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
   const logo = settings['logo'] && ((settings['logo'].startsWith('/') && !settings['logo'].startsWith('//')) || /^https?:\/\//i.test(settings['logo'])) ? settings['logo'] : '/crevora-logo.png';
   const configuredWhatsapp = settings['whatsapp'] ?? '';
   const whatsappLink = /^https?:\/\//i.test(configuredWhatsapp) ? configuredWhatsapp : whatsapp;
-  const serviceMenu = services.map((service, index) => ({
-    index: String(index + 1).padStart(2, '0'),
-    title: service.title,
-    note: service.menuNote,
-    to: service.to,
-  }));
-  const navItems = Object.prototype.hasOwnProperty.call(cmsGlobals.navbar, 'primaryLinks') ? parseLinks(cmsGlobals.navbar['primaryLinks'], []) : nav;
-  const mobileNavItems = Object.prototype.hasOwnProperty.call(cmsGlobals.navbar, 'mobileLinks') ? parseLinks(cmsGlobals.navbar['mobileLinks'], []) : parseLinks(cmsGlobals.navbar['primaryLinks'], [{ title: 'Home', to: '/' }, ...nav]);
+  const serviceMenu = defaultServices.map((defaultService, index) => {
+    const service = services.find((item) => item.to === defaultService.to) ?? defaultService;
+    return {
+      index: String(index + 1).padStart(2, '0'),
+      title: service.title,
+      note: service.menuNote,
+      to: service.to,
+    };
+  });
+  const navItems = nav;
+  const mobileNavItems = nav;
   const headerNote = (cmsGlobals.navbar['studioNote'] || 'Independent minds.\nIntentional work.').split('\n');
-  const footerLinks = Object.prototype.hasOwnProperty.call(cmsGlobals.footer, 'links') ? parseLinks(cmsGlobals.footer['links'], []) : parseLinks(undefined, [...nav, { title: 'Social Media Marketing', to: '/social-media-management-namibia' }]);
+  const footerLinks = Object.prototype.hasOwnProperty.call(cmsGlobals.footer, 'links') ? parseLinks(cmsGlobals.footer['links'], []) : parseLinks(undefined, [...footerNav, { title: 'Social Media Marketing', to: '/social-media-management-namibia' }]);
   const legalFooterLinks = Object.prototype.hasOwnProperty.call(cmsGlobals.footer, 'legalLinks') ? parseLinks(cmsGlobals.footer['legalLinks'], []) : legalLinks;
   const renderedSocialLinks = resolveSocialProfiles(socials, cmsGlobals.footer['socialLinks']);
   const openServices = () => {

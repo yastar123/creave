@@ -94,8 +94,8 @@ describe("editable page content defaults", () => {
   });
 
   it("provides editable social and web service package, FAQ, and CTA copy", () => {
-    expect(fieldsFor("social-media-management", "hero")["buttonLabel"]).toBe("Request a private discussion");
-    expect(fieldsFor("social-media-management", "packages")["buttonLabel"]).toBe("Request private discussion");
+    expect(fieldsFor("social-media-management", "hero")["buttonLabel"]).toBe("Request Private Discussion");
+    expect(fieldsFor("social-media-management", "packages")["buttonLabel"]).toBe("Request Private Discussion");
     expect(fieldsFor("social-media-management", "faq")).toMatchObject({
       outro: "Still deciding? Let’s talk about which package fits your brand.",
       buttonLabel: "Chat via WhatsApp",
@@ -105,8 +105,8 @@ describe("editable page content defaults", () => {
       item2Title: "Measured",
       buttonLabel: "Chat via WhatsApp",
     });
-    expect(fieldsFor("web-solutions", "hero")["buttonLabel"]).toBe("Request a private discussion");
-    expect(fieldsFor("web-solutions", "packages")["buttonLabel"]).toBe("Request private discussion");
+    expect(fieldsFor("web-solutions", "hero")["buttonLabel"]).toBe("Request Private Discussion");
+    expect(fieldsFor("web-solutions", "packages")["buttonLabel"]).toBe("Request Private Discussion");
     expect(fieldsFor("web-solutions", "faq")).toMatchObject({
       outro: "Still deciding? Let’s talk about which package fits your business.",
       buttonLabel: "Chat via WhatsApp",

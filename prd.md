@@ -19,6 +19,8 @@ Delapan revisi klien pada website dan CMS telah diimplementasikan pada baseline 
 - Section "One studio — adapted to your business" menggunakan field CMS untuk judul, caption, CTA, dan tab/slide terstruktur.
 - Section "Different by design" menggunakan field CMS untuk heading biasa/italic, label/link CTA, cover image/video, dan alt text.
 - Paket Social Media kini menggunakan default klien: Silver Foundation N$9.900/bulan, Gold Growth N$17.900/bulan, dan Platinum Transformation Ask for pricing; CTA tiap paket dapat diedit.
+- Header dan menu mobile memakai urutan kode Home, Services, About, Contact; submenu Services selalu memuat empat layanan dan tidak diduplikasi dari navbar CMS.
+- Default Social Media dan Web mengikuti teks website lama. Override database dapat ditinjau dengan `npx tsx scripts/sync-legacy-service-copy.ts`; penerapan eksplisit memerlukan `--apply --backup <new-json-file>`, membuat snapshot sebelum transaksi menulis.
 - Artikel memiliki status draft/published, CRUD terstruktur, slug unik, Markdown editor dengan preview, safe renderer, dan cover melalui media library/upload.
 
 ## 1. Ringkasan Eksekutif

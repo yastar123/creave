@@ -5,23 +5,23 @@ export const socialMediaFaqs = [
   },
   {
     q: "What happens on a shooting day?",
-    a: "We arrive with a full plan: the month’s concepts, scripts and shot list ready. We capture everything in one focused session — talking-head videos, b-roll and visuals — so your team spends a few hours with us, not a full day, and we turn it into a month of content.",
+    a: "We keep shooting days simple, efficient, and relaxed. Our team brings all the necessary equipment to capture high-quality video and audio, so you can focus on being natural and comfortable on camera.\n\nWe handle the creative process end to end. From ideas and concepts to guided scripts, everything is prepared in advance. We also make sure your tone, delivery, and energy align with the brand persona we are building, so nothing feels forced or out of character.\n\nAll you need to prepare is the location. We currently cover Windhoek, Walvis Bay, and Swakopmund. For other locations in Namibia, travel arrangements can be discussed.",
   },
   {
     q: "How do we plan your content?",
-    a: "Every month starts with research: your audience, current trends and your business goals. From there we build a strategic content calendar, write persuasive scripts, and align every post with a purpose — awareness, trust, or conversion.",
+    a: "We don’t post content just to stay active. Every month, we create a strategic content calendar aligned with your brand goals and direction.\n\nYou’ll receive the full calendar at the beginning of each month so you know exactly what will be published and when. To keep production and posting on schedule, we ask for feedback or approval within 48 hours.",
   },
   {
     q: "Who owns the content we create?",
-    a: "You do. All content created for your brand — videos, visuals, captions and scripts — belongs to you, and you’re free to reuse it anywhere: your website, ads, presentations or other channels.",
+    a: "All content created for your brand belongs fully to you.\n\nWe may feature selected work in our portfolio to showcase results and highlight successful collaborations, but ownership of the assets always remains with your business.",
   },
   {
     q: "How do payments work?",
-    a: "Packages run on a simple monthly billing cycle. We begin each month with an invoice, and all plans exclude VAT. Payment confirms your slot for the month and production starts immediately after.",
+    a: "To begin, we require a 70% deposit to initiate strategy and production. For ongoing monthly services, invoices are issued on an agreed date each month. Please note that all prices are exclusive of VAT.",
   },
   {
     q: "What happens after we move forward?",
-    a: "We start with discovery and alignment: a conversation about your goals, audience and brand. Then we define your strategy and creative direction, plan your first month of content, schedule the first shooting day, and begin publishing — with reporting and refinement every step of the way.",
+    a: "Once we agree to proceed, we’ll walk you through everything in detail. You’ll receive a complete set of documents, including a Scope of Work, Service Agreement, and Terms of Payment.\n\nThis ensures expectations, timelines, and responsibilities are clearly defined before production begins. We believe transparency from the start allows you to focus on showing up for your brand, while we handle the strategy and execution behind the scenes.",
   },
 ] as const;
 
@@ -32,23 +32,23 @@ export const webSolutionsFaqs = [
   },
   {
     q: "Do you provide after-sales support?",
-    a: "Yes. Every package includes post-launch priority support — 30 days on Silver, 60 days on Gold, and ongoing support arrangements on Bespoke builds. After that period, we remain available for content refinements, updates and maintenance so your website keeps performing long after launch.",
+    a: "Yes. Every website project includes a post-launch priority support period to ensure everything runs smoothly after your site goes live.",
   },
   {
     q: "Who owns the website and its assets?",
-    a: "You do. Once the project is complete and settled, you own the website, its content, and its assets — domain, design files and copy. We build on flexible, no-lock-in platforms so nothing about your website is held hostage.",
+    a: "You do. Once the project is completed, the website, design, and content belong fully to your business.\n\nWe may showcase selected work in our portfolio, but ownership always remains with you.",
   },
   {
     q: "Can I move my website to another hosting provider in the future?",
-    a: "Yes. Our platforms are flexible and portable by design. If you ever decide to change hosting providers, your website and its data can be moved with you — no lock-in contracts, no technical barriers, and no penalty for leaving.",
+    a: "Yes. The websites we build are fully flexible and not locked into closed platforms. You are free to move your website, data, and files to another hosting provider at any time.\n\nWe do not build on restrictive systems that limit customization or ownership. This means your website is not tied to a single provider and can be customized, scaled, or migrated freely as your business grows.",
   },
   {
     q: "How do payments work?",
-    a: "Website packages are a one-time investment, with all prices excluding VAT. Work begins after the project is confirmed, and any third-party costs (such as domain renewals or hosting after the first year) are quoted transparently before they apply.",
+    a: "Projects typically require a deposit before work begins, with the remaining balance handled according to the agreed timeline.\n\nAll payment terms are clearly outlined in the Scope of Work and Service Agreement before the project starts.",
   },
   {
     q: "What is the next step if I’m interested?",
-    a: "Start with a private discussion. We talk through your goals, your audience and the structure your website needs, then recommend the package that fits — or scope a bespoke build if your requirements go beyond it. From there we move into discovery, design and launch.",
+    a: "If you’re interested, the next step is a private discussion. We’ll understand your business goals, assess your needs, and recommend the right website structure for you.\n\nFrom there, we’ll provide a clear proposal and timeline before any work begins.",
   },
 ] as const;
 
