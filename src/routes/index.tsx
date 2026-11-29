@@ -7,8 +7,7 @@ import { BoldHero, BoldServices, BoldTrusted, BoldWhy } from '@/components/home-
 import { CmsPageBlock } from '@/components/cms-sections';
 import { pageHead } from '@/lib/studio-utils';
 import { HOME_SECTIONS_ENABLED } from '@/lib/home-sections';
-import { useConfiguredWhatsapp } from '@/components/studio-shell';
-import { ArrowUpRight, MessageCircle } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 export const Route = createFileRoute('/')({
   head: () => {
@@ -36,15 +35,13 @@ function Index() {
 }
 
 function HomeContactCta() {
-  const whatsappUrl = useConfiguredWhatsapp();
-  return <section className="hv-home-contact hv-dark" aria-labelledby="hv-home-contact-title">
-    <div>
+  return <section className="hv-home-contact hv-light" aria-labelledby="hv-home-contact-title">
+    <div className="hv-home-contact-copy">
       <span className="hv-eyebrow">Start a conversation</span>
       <h2 id="hv-home-contact-title">Have a project in mind?</h2>
     </div>
     <div className="hv-home-contact-actions">
-      <Link className="hv-btn hv-btn-light" to="/contact">Contact us <ArrowUpRight size={18} /></Link>
-      <a className="hv-btn hv-btn-ghost" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={18} /> WhatsApp</a>
+      <Link className="hv-btn hv-btn-dark" to="/contact">Contact us <ArrowUpRight size={18} /></Link>
     </div>
   </section>;
 }

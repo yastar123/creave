@@ -44,6 +44,15 @@ describe("App routing", () => {
     expect(page.markup).toContain("class=\"hv-hero-cover\"");
   });
 
+  it("renders one centered homepage contact CTA before the footer", async () => {
+    const page = await renderPage("/", defaultSiteContent);
+    const cta = page.markup.match(/<section class="hv-home-contact[^"]*"[^>]*>[\s\S]*?<\/section>/)?.[0];
+
+    expect(cta).toContain("Have a project in mind?");
+    expect(cta).toContain("Contact us");
+    expect(cta.match(/<a\b/g)).toHaveLength(1);
+  });
+
   it("omits the About portfolio gallery and footer logo", async () => {
     const page = await renderPage("/about", defaultSiteContent);
 
