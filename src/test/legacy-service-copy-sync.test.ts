@@ -19,7 +19,9 @@ describe("legacy service copy sync plan", () => {
 
     const web = items.find((item) => item.to === "/web-solutions-namibia")!;
     const webRecord = web as typeof web & { packages: typeof defaultWebsitePackages };
-    webRecord.packages = [{ ...defaultWebsitePackages[1]!, badge: "Old badge" }];
+    webRecord.packages = [
+      { ...defaultWebsitePackages[1]!, price: "N$ 18 900", badge: "Old badge" },
+    ];
 
     const socialSections = getCmsPageDefaultSections("social-media-management");
     const socialFaq = socialSections.find((section) => section.id === "faq")!;
@@ -41,6 +43,13 @@ describe("legacy service copy sync plan", () => {
       (item) => item.to === "/social-media-management-namibia",
     )!;
     expect(nextSocial.packages?.find((pkg) => pkg.name === "Gold Growth")?.features).toHaveLength(13);
+    const nextWeb = (plan.collectionItems as typeof items).find(
+      (item) => item.to === "/web-solutions-namibia",
+    )!;
+    expect(nextWeb.packages?.find((pkg) => pkg.name === "Gold Growth")).toMatchObject({
+      price: "N$ 18900",
+      badge: "MOST POPULAR",
+    });
     expect(nextSocial.packages).toContainEqual({
       name: "Custom Add-on",
       features: ["Approved custom item"],

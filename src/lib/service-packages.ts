@@ -84,7 +84,7 @@ export const defaultWebsitePackages = [
   },
   {
     name: 'Gold Growth',
-    price: 'N$ 18 900',
+    price: 'N$ 18900',
     period: 'One-Time Investment',
     featured: true,
     badge: 'MOST POPULAR',

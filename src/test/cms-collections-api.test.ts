@@ -312,6 +312,11 @@ describe("CMS collection API", () => {
     const socialPackages = defaultSiteContent.services.find(
       (service) => service.to === "/social-media-management-namibia",
     )?.packages ?? [];
+    expect(socialPackages.map(({ name, price, period }) => [name, price, period ?? ""])).toEqual([
+      ["Silver Foundation", "N$ 9900", "/month"],
+      ["Gold Growth", "N$ 17900", "/month"],
+      ["Platinum Transformation", "Ask for pricing", ""],
+    ]);
     const gold = socialPackages.find((pkg) => pkg.name === "Gold Growth");
     expect(gold?.features).toHaveLength(13);
     expect(gold?.features).toContain(
@@ -323,24 +328,16 @@ describe("CMS collection API", () => {
     expect(gold?.features).toContain("3 Revision Sessions");
 
     const webPackages = defaultWebsitePackages;
-    expect(webPackages).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          name: "Silver Website",
-          price: "N$12900",
-          period: "One-Time Investment",
-        }),
-        expect.objectContaining({
-          name: "Gold Growth",
-          period: "One-Time Investment",
-          badge: "MOST POPULAR",
-        }),
-        expect.objectContaining({
-          name: "Bespoke Web Solutions",
-          price: "Price on Request",
-        }),
-      ]),
-    );
+    expect(webPackages.map(({ name, price, period, badge }) => [
+      name,
+      price,
+      period,
+      badge ?? "",
+    ])).toEqual([
+      ["Silver Website", "N$12900", "One-Time Investment", ""],
+      ["Gold Growth", "N$ 18900", "One-Time Investment", "MOST POPULAR"],
+      ["Bespoke Web Solutions", "Price on Request", "", ""],
+    ]);
   });
 
   it("seeds only the supplied Social Media package features", () => {
