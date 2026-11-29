@@ -35,7 +35,7 @@ export const Route = createFileRoute('/creative-visuals-motion-namibia')({
 });
 
 function List({ sectionId, eyebrow, title, intro, items, outro }: { sectionId: string; eyebrow: string; title: React.ReactNode; intro?: string[]; items: string[]; outro?: string }) {
-  return <CmsPageBlock sectionId={sectionId}><section className="sm-packages section-pad">
+  return <CmsPageBlock sectionId={sectionId}><section className={`sm-packages service-${sectionId} section-pad`}>
     <div className="section-heading reveal">
       <span className="eyebrow"><CmsText sectionId={sectionId} field="eyebrow">{eyebrow}</CmsText></span>
       <h2>{title}</h2>

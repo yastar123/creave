@@ -1604,3 +1604,57 @@ img[loading="lazy"] { border-radius: inherit; }
   .cms-public-image-text { grid-template-columns: 1fr; }
   .cms-public-section { gap: 17px; }
 }
+
+.page-enter:has(.sv-section) .inner-hero {
+  background: var(--studio-ink);
+  border-color: var(--studio-dark-line);
+  color: var(--studio-white);
+}
+.page-enter:has(.sv-section) .inner-hero .eyebrow,
+.page-enter:has(.sv-section) .inner-hero p { color: var(--studio-muted); }
+.page-enter:has(.sv-section) .inner-hero h1 span { color: var(--studio-white); }
+.page-enter:has(.sv-section) .inner-hero .studio-button {
+  background: var(--studio-white);
+  border-color: var(--studio-white);
+  color: var(--studio-ink);
+}
+.page-enter:has(.sv-section) .sv-section { background: var(--studio-paper); }
+.page-enter:has(.sv-section) .sm-intro {
+  background: var(--studio-ink);
+  color: var(--studio-white);
+}
+.page-enter:has(.sv-section) .sm-intro .eyebrow { color: var(--studio-muted); }
+.page-enter:has(.sv-section) .sm-intro-grid p:first-child { color: var(--studio-white); }
+.page-enter:has(.sv-section) .sm-packages { background: var(--studio-paper); }
+.page-enter:has(.sv-section) .service-benefits {
+  background: var(--studio-ink);
+  color: var(--studio-white);
+}
+.page-enter:has(.sv-section) .service-benefits .section-heading p,
+.page-enter:has(.sv-section) .service-benefits .eyebrow,
+.page-enter:has(.sv-section) .service-benefits .sm-package-label { color: var(--studio-muted); }
+.page-enter:has(.sv-section) .service-benefits .sm-package {
+  background: var(--studio-ink);
+  border-color: var(--studio-dark-line);
+  color: var(--studio-white);
+}
+.page-enter:has(.sv-section) .service-benefits .sm-package-body li { color: var(--studio-white); }
+.page-enter:has(.sv-section) .service-benefits .sm-package-body li::before { background: var(--studio-muted); }
+.page-enter:has(.sv-identity) .sm-faq,
+.page-enter:has(.sv-motion) .sm-faq {
+  background: var(--studio-ink);
+  color: var(--studio-white);
+}
+.page-enter:has(.sv-identity) .sm-faq-cta p,
+.page-enter:has(.sv-motion) .sm-faq-cta p { color: var(--studio-muted); }
+.page-enter:has(.sv-identity) .sm-faq-cta .studio-button,
+.page-enter:has(.sv-motion) .sm-faq-cta .studio-button {
+  background: var(--studio-white);
+  border-color: var(--studio-white);
+  color: var(--studio-ink);
+}
+.page-enter:has(.sv-identity) .sm-faq-cta .studio-button:hover,
+.page-enter:has(.sv-motion) .sm-faq-cta .studio-button:hover {
+  background: var(--studio-paper);
+  border-color: var(--studio-paper);
+}
