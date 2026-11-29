@@ -50,7 +50,7 @@ function Social() {
         <h2><CmsText sectionId="packages" field="headingStart">Pick the pace</CmsText><br /><CmsText sectionId="packages" field="headingEnd">of your <span>growth.</span></CmsText></h2>
         <p><CmsText sectionId="packages" field="body">All packages are strategy-led and tailored to each brand’s objectives and audience. All plans exclude VAT.</CmsText></p>
       </div>
-      {packages.length ? <div className="sm-package-grid">
+      {packages.length ? <div className={`sm-package-grid${packages.length === 1 ? ' is-single' : ''}`}>
         {packages.map((pkg, i) => <article className={`sm-package ${pkg.featured ? 'is-featured' : ''}`} key={`${pkg.name}-${i}`}>
           {pkg.badge && <span className="sm-package-badge">{pkg.badge}</span>}
           <div className="sm-package-head">

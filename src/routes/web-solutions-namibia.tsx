@@ -52,7 +52,7 @@ function Web() {
         <h2><CmsText sectionId="packages" field="headingStart">Choose the site</CmsText><br /><CmsText sectionId="packages" field="headingEnd">your business deserves.</CmsText></h2>
         <p><CmsText sectionId="packages" field="body">All website packages are strategy-led and tailored to each business’s goals, structure, and audience journey. All plans exclude VAT.</CmsText></p>
       </div>
-      {packages.length ? <div className="sm-package-grid">
+      {packages.length ? <div className={`sm-package-grid${packages.length === 1 ? ' is-single' : ''}`}>
         {packages.map((pkg, i) => <article className={`sm-package ${pkg.featured ? 'is-featured' : ''}`} key={pkg.name}>
           {pkg.badge && <span className="sm-package-badge">{pkg.badge}</span>}
           <div className="sm-package-head">
