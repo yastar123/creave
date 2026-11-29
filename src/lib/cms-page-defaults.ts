@@ -73,8 +73,10 @@ export const cmsPageDefaultSections: Record<string, CmsSection[]> = {
       headingStart: "Different",
       headingAccent: "by design.",
       buttonLabel: "All social work",
+      buttonLink: "/social-media-management-namibia",
       coverImage: "",
       coverVideo: "",
+      coverAlt: "CREVORA selected work",
       ...mediaOverrides,
     }),
     section("why", "text", "Why CREVORA", {

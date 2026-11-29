@@ -60,6 +60,7 @@ describe("editable page content defaults", () => {
     expect(fieldsFor("home", "work")).toMatchObject({
       headingStart: "Different",
       headingAccent: "by design.",
+      buttonLink: "/social-media-management-namibia",
       coverImage: "",
       coverVideo: "",
     });

@@ -55,6 +55,8 @@ export function StackedWork() {
   const projectOverrides = parseCmsMediaOverrides(workSection?.["mediaItems"]);
   const coverImage = workSection?.["coverImage"];
   const coverVideo = workSection?.["coverVideo"];
+  const coverAlt = workSection?.["coverAlt"] || "CREVORA selected work";
+  const buttonLink = workSection?.["buttonLink"]?.trim() || "/social-media-management-namibia";
   const list = [...projects.map(project => resolveCmsMedia(project, [project.slug, project.name], projectOverrides)), ...(gallery[0] ? [resolveCmsMedia({ name: 'FEED STUDIES', category: 'Short-form video', image: gallery[0].image, video: gallery[0].video, alt: gallery[0].alt, title: 'Vertical stories, made to be watched twice.', description: 'A self-initiated short-form series exploring hooks, pacing and product storytelling for Reels and TikTok.' }, ['FEED STUDIES', gallery[0].title], projectOverrides)] : [])];
   const project = selected === null ? null : list[selected];
   const wrap = useRef<HTMLDivElement>(null);
@@ -78,8 +80,8 @@ export function StackedWork() {
     return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
   }, []);
   return <section className="sw-section" id="selected-work">
-    {(coverImage || coverVideo) && <div className="sw-section-cover" aria-hidden="true"><SiteMedia src={coverImage} video={coverVideo} alt="" /></div>}
-    <div className="sw-head"><span className="eyebrow">{workSection?.["eyebrow"] ?? '(02) — Selected work'}</span><h2 className="split-title"><span>{workSection?.["headingStart"] ?? 'Different'}</span> <em>{workSection?.["headingAccent"] ?? 'by design.'}</em></h2><Link to="/social-media-management-namibia" className="text-cta">{workSection?.["buttonLabel"] ?? 'All social work'} <ArrowUpRight /></Link></div>
+    {(coverImage || coverVideo) && <div className="sw-section-cover" aria-hidden="true"><SiteMedia src={coverImage} video={coverVideo} alt={coverAlt} /></div>}
+    <div className="sw-head"><span className="eyebrow">{workSection?.["eyebrow"] ?? '(02) — Selected work'}</span><h2 className="split-title"><span>{workSection?.["headingStart"] ?? 'Different'}</span> <em>{workSection?.["headingAccent"] ?? 'by design.'}</em></h2>{/^https?:\/\//.test(buttonLink) ? <a href={buttonLink} target="_blank" rel="noreferrer" className="text-cta">{workSection?.["buttonLabel"] ?? 'All social work'} <ArrowUpRight /></a> : <Link to={buttonLink} className="text-cta">{workSection?.["buttonLabel"] ?? 'All social work'} <ArrowUpRight /></Link>}</div>
     <div ref={wrap} className="sw-stack">{list.map((p, i) => <article key={p.name} className="sw-card" style={{ top: `calc(80px + ${i * 22}px)` }}>
       <button type="button" className="sw-media" data-cursor="view" onClick={() => setSelected(i)} aria-label={`View ${p.name} project`}><SiteMedia src={p.image} video={p.video} alt={p.alt} loading="lazy" /></button>
       <div className="sw-info"><span className="sw-index">{String(i + 1).padStart(2, '0')}/{String(list.length).padStart(2, '0')}</span><h3>{p.name}</h3><span className="sw-cat">{p.category}</span><span className="sw-year">Concept · 2026</span></div>
