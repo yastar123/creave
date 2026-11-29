@@ -30,7 +30,7 @@ describe("CMS page media overrides", () => {
       .map(section => section.id);
 
     expect(sectionIds("home")).toEqual(expect.arrayContaining(["services", "trusted", "industries", "work", "journal"]));
-    expect(sectionIds("about")).toContain("gallery");
+    expect(sectionIds("about")).not.toContain("gallery");
     expect(sectionIds("services")).toEqual(expect.arrayContaining(["showcase", "work"]));
     expect(sectionIds("social-media-portfolio")).toContain("gallery");
     expect(sectionIds("work")).toContain("projects");

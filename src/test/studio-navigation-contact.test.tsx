@@ -151,7 +151,7 @@ describe("public navigation and contact form", () => {
     expect(screen.getByText("Footer studio story.")).toBeInTheDocument();
     expect(screen.getByText("Built in Windhoek.")).toBeInTheDocument();
     expect(screen.getByText(/CREVORA Studio\./)).toBeInTheDocument();
-    expect(document.querySelector(".footer-marquee-track")).toHaveTextContent("Make good things.");
+    expect(document.querySelector(".footer-marquee-track")).not.toBeInTheDocument();
     expect(document.querySelector(".footer-nav a[href='/about']")).toHaveTextContent("Studio");
     expect(document.querySelector(".footer-legal a[href='/terms']")).toHaveTextContent("Terms");
     expect(document.querySelector(".footer-socials a[href='https://instagram.com/crevora']")).toHaveAttribute(
