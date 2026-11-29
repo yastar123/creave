@@ -67,6 +67,8 @@ describe("editable page content defaults", () => {
       heading: "One studio — adapted to your business",
       body: "Find out how CREVORA fits your brand, audience and goals.",
       buttonLabel: "Discover possibilities",
+      buttonLink: "",
+      tabs: "[]",
       coverImage: "",
       coverVideo: "",
     });

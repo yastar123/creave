@@ -139,18 +139,37 @@ export function IndustryTabs() {
   const sections = useCmsPageSections();
   const industrySection = sections.find(section => section.id === 'industries')?.fields;
   const overrides = parseCmsMediaOverrides(industrySection?.["mediaItems"]);
-  const tabs = gallery.map((item) => {
-    const resolved = resolveCmsMedia(item, item.title, overrides);
-    return [resolved.title, resolved.image ?? "", resolved.video] as const;
+  let configuredTabs: Array<{ label: string; image?: string; video?: string; alt?: string; enabled?: boolean }> = [];
+  try {
+    const parsed = JSON.parse(industrySection?.["tabs"] ?? "[]") as unknown;
+    if (Array.isArray(parsed)) {
+      configuredTabs = parsed.filter((item): item is typeof configuredTabs[number] =>
+        Boolean(item) && typeof item === "object" && typeof (item as { label?: unknown }).label === "string",
+      );
+    }
+  } catch {
+    configuredTabs = [];
+  }
+  const tabs = (configuredTabs.length
+    ? configuredTabs.filter((tab) => tab.enabled !== false)
+    : gallery.map((item) => ({ label: item.title, image: item.image, video: item.video, alt: item.alt, enabled: true }))
+  ).map((tab) => {
+    const resolved = resolveCmsMedia(
+      { title: tab.label, image: tab.image, video: tab.video, alt: tab.alt ?? "" },
+      tab.label,
+      overrides,
+    );
+    return [resolved.title, resolved.image ?? "", resolved.video ?? "", resolved.alt] as const;
   });
   const [t, setT] = useState(0);
   if (!tabs.length) return null;
+  const ctaLink = industrySection?.["buttonLink"]?.trim();
   return <section className="lh-section">
-    <div className="lh-tabcard">{(industrySection?.["coverImage"] || industrySection?.["coverVideo"]) && <SiteMedia className="lh-tab-cover" src={industrySection["coverImage"]} video={industrySection["coverVideo"]} alt="" />}{tabs.map(([, src, video], i) => <SiteMedia key={i} src={src} video={video} alt="" loading="lazy" className={i === t ? 'on' : ''} />)}<span className="lh-veil" />
+    <div className="lh-tabcard">{(industrySection?.["coverImage"] || industrySection?.["coverVideo"]) && <SiteMedia className="lh-tab-cover" src={industrySection["coverImage"]} video={industrySection["coverVideo"]} alt={industrySection["coverAlt"] || ""} />}{tabs.map(([, src, video, alt], i) => <SiteMedia key={i} src={src} video={video} alt={alt} loading="lazy" className={i === t ? 'on' : ''} />)}<span className="lh-veil" />
       <h2>{industrySection?.["heading"] ?? 'One studio — adapted to your business'}</h2>
       <div className="lh-pills" role="tablist">{tabs.map(([n], i) => <button key={n} role="tab" aria-selected={i === t} className={i === t ? 'on' : ''} onClick={() => setT(i)}>{n}</button>)}</div>
     </div>
-    <div className="lh-row"><p>{industrySection?.["body"] ?? 'Find out how CREVORA fits your brand, audience and goals.'}</p><a href={whatsappUrl} target="_blank" rel="noreferrer" className="lh-btn">{industrySection?.["buttonLabel"] ?? 'Discover possibilities'} <ArrowRight size={16} /></a></div>
+    <div className="lh-row"><p>{industrySection?.["body"] ?? 'Find out how CREVORA fits your brand, audience and goals.'}</p><a href={ctaLink || whatsappUrl} target={ctaLink ? undefined : "_blank"} rel={ctaLink ? undefined : "noreferrer"} className="lh-btn">{industrySection?.["buttonLabel"] ?? 'Discover possibilities'} <ArrowRight size={16} /></a></div>
   </section>;
 }
 

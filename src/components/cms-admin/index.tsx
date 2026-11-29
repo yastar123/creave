@@ -183,6 +183,70 @@ function CmsMediaItemsField({
   );
 };
 
+type IndustryTab = {
+  label: string;
+  image?: string;
+  video?: string;
+  alt?: string;
+  enabled?: boolean;
+};
+
+function parseIndustryTabs(value: string): IndustryTab[] | null {
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (!Array.isArray(parsed)) return null;
+    if (!parsed.every((item) => item && typeof item === "object" && typeof (item as { label?: unknown }).label === "string")) return null;
+    return parsed as IndustryTab[];
+  } catch {
+    return null;
+  }
+}
+
+function CmsIndustryTabsField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const tabs = parseIndustryTabs(value);
+  if (!tabs) {
+    return <textarea aria-label="Industry tabs JSON" onChange={(event) => onChange(event.target.value)} rows={7} value={value} />;
+  }
+
+  const update = (index: number, patch: Partial<IndustryTab>) => {
+    onChange(JSON.stringify(tabs.map((tab, tabIndex) => tabIndex === index ? { ...tab, ...patch } : tab), null, 2));
+  };
+  const move = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= tabs.length) return;
+    const next = [...tabs];
+    [next[index], next[target]] = [next[target]!, next[index]!];
+    onChange(JSON.stringify(next, null, 2));
+  };
+
+  return (
+    <div className="ca-media-items">
+      {tabs.map((tab, index) => (
+        <fieldset className="ca-media-item" key={`${index}-${tab.label}`}>
+          <legend>Tab / slide {index + 1}</legend>
+          <label><span>Label</span><input aria-label={`Industry tab ${index + 1} label`} value={tab.label} onChange={(event) => update(index, { label: event.target.value })} /></label>
+          <label><span>Image</span><CmsMediaField label={`Industry tab ${index + 1} image`} kind="image" value={tab.image ?? ""} onChange={(image) => update(index, image ? { image } : { image: "" })} /></label>
+          <label><span>Video</span><CmsMediaField label={`Industry tab ${index + 1} video`} kind="video" value={tab.video ?? ""} onChange={(video) => update(index, video ? { video } : { video: "" })} /></label>
+          <label><span>Alt text</span><input aria-label={`Industry tab ${index + 1} alt text`} value={tab.alt ?? ""} onChange={(event) => update(index, { alt: event.target.value })} /></label>
+          <label className="ca-package-featured"><input aria-label={`Industry tab ${index + 1} enabled`} type="checkbox" checked={tab.enabled !== false} onChange={(event) => update(index, { enabled: event.target.checked })} /><span>Show this tab</span></label>
+          <div className="ca-record-actions">
+            <button className="ca-icon-button" aria-label={`Move industry tab ${index + 1} up`} disabled={index === 0} onClick={() => move(index, -1)} type="button"><ArrowUp size={15} /></button>
+            <button className="ca-icon-button" aria-label={`Move industry tab ${index + 1} down`} disabled={index === tabs.length - 1} onClick={() => move(index, 1)} type="button"><ArrowDown size={15} /></button>
+            <button className="ca-button ca-button-danger" onClick={() => onChange(JSON.stringify(tabs.filter((_, tabIndex) => tabIndex !== index), null, 2))} type="button">Remove tab</button>
+          </div>
+        </fieldset>
+      ))}
+      <button className="ca-button ca-button-light" onClick={() => onChange(JSON.stringify([...tabs, { label: "", image: "", video: "", alt: "", enabled: true }], null, 2))} type="button"><Plus size={14} /> Add tab</button>
+    </div>
+  );
+}
+
 type GlobalListKind = "links" | "socialLinks";
 
 type GlobalListItem = { label: string; url: string };
@@ -511,6 +575,11 @@ function FieldRows({
             ) : key === "mediaItems" ? (
               <CmsMediaItemsField
                 allowVideo={sectionId !== "trusted"}
+                value={entries[key] ?? "[]"}
+                onChange={(value) => onChange(key, value)}
+              />
+            ) : key === "tabs" && sectionId === "industries" ? (
+              <CmsIndustryTabsField
                 value={entries[key] ?? "[]"}
                 onChange={(value) => onChange(key, value)}
               />
