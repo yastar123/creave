@@ -40,6 +40,7 @@ describe("App routing", () => {
     expect(page.markup).not.toContain("THE STUDIO, IN EXPERIMENTS");
     expect(page.markup).not.toContain("Room for the unexpected.");
     expect(page.markup).not.toContain("footer-brand-logo");
+    expect(page.markup).not.toContain("footer-marquee");
   });
 
   it("renders Trusted by CMS copy even before client records are added", async () => {

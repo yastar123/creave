@@ -426,13 +426,6 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
             </ul>
             <span>{cmsGlobals.footer['studioLine'] || `Independent studio. Intentional work. ${settings['address'] || 'Windhoek, Namibia'}.`}</span>
           </div>
-          <div className="footer-marquee" aria-hidden="true">
-            <div className="footer-marquee-track">
-              {[0, 1].map((i) => (
-                <span key={i}>{cmsGlobals.footer['marqueeText'] || 'Strategy meets craft — Brands that stay —'}</span>
-              ))}
-            </div>
-          </div>
           <div className="footer-bottom">
             <span>
               © {new Date().getFullYear()} {cmsGlobals.footer['copyright'] || 'CREVORA. All rights reserved.'}
