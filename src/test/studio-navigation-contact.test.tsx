@@ -210,7 +210,7 @@ describe("public navigation and contact form", () => {
     expect(within(menu).getByRole("link", { name: /Message the studio/ })).toBeInTheDocument();
   });
 
-  it("uses the configured WhatsApp link on homepage calls to action", async () => {
+  it("keeps the configured WhatsApp link while the homepage CTA has one primary action", async () => {
     const whatsappUrl = "https://wa.me/264811112222?text=Hello";
     await setupApp("/", {
       navbar: {},
@@ -219,11 +219,10 @@ describe("public navigation and contact form", () => {
     });
 
     await waitFor(() => {
-      expect(document.querySelector(".hv-home-contact-actions a[href^='https://wa.me/']")).toHaveAttribute(
-        "href",
-        whatsappUrl,
-      );
+      expect(document.querySelector(".whatsapp-fab")).toHaveAttribute("href", whatsappUrl);
     });
+    expect(document.querySelectorAll(".hv-home-contact-actions a")).toHaveLength(1);
+    expect(document.querySelector(".hv-home-contact-actions a")).toHaveAttribute("href", "/contact");
   });
 
   it("validates required fields and privacy consent before sending", async () => {
