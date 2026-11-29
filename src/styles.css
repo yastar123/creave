@@ -1406,6 +1406,74 @@ img[loading="lazy"] { border-radius: inherit; }
   .hv-hero-links { gap: 12px; }
 }
 
+/* Homepage opening: balanced editorial columns over the existing local/CMS media. */
+.hv-hero {
+  padding-inline: max(var(--gutter), calc((100% - 1320px) / 2));
+}
+.hv-hero::before {
+  background:
+    linear-gradient(90deg, color-mix(in oklab, var(--studio-ink) 82%, transparent), color-mix(in oklab, var(--studio-ink) 62%, transparent) 58%, color-mix(in oklab, var(--studio-ink) 42%, transparent)),
+    linear-gradient(0deg, var(--studio-ink), color-mix(in oklab, var(--studio-ink) 42%, transparent) 58%);
+}
+.hv-hero-masthead {
+  width: min(100%, 1320px);
+  min-height: 0;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(240px, .75fr);
+  align-content: center;
+  align-items: end;
+  column-gap: clamp(32px, 7vw, 112px);
+  row-gap: 18px;
+  flex: 1 1 auto;
+}
+.hv-hero-meta,
+.hv-hero-kicker { grid-column: 1 / -1; }
+.hv-hero-kicker { margin-top: clamp(12px, 2.4svh, 24px); }
+.hv-hero h1 {
+  grid-column: 1;
+  max-width: 11ch;
+  margin: 0 -.04em;
+  padding: 0 .04em .14em;
+  font-size: clamp(68px, 8.2vw, 124px);
+  line-height: 1.03;
+  overflow: visible;
+}
+.hv-hero-blurb {
+  grid-column: 2;
+  align-self: end;
+  max-width: 34ch;
+  margin: 0 0 .5em;
+  font-size: clamp(16px, 1.35vw, 19px);
+}
+.hv-hero-bottom {
+  width: min(100%, 1320px);
+  margin-inline: auto;
+  padding: 22px 0;
+  border-top: 1px solid var(--studio-dark-line);
+  background: transparent;
+}
+@media (max-width: 760px) {
+  .hv-hero { padding-top: 96px; }
+  .hv-hero-masthead { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  .hv-hero h1 {
+    grid-column: 1;
+    max-width: 11ch;
+    font-size: clamp(48px, 13vw, 62px);
+    line-height: 1.04;
+    margin-top: 2px;
+  }
+  .hv-hero-blurb { grid-column: 1; margin: 4px 0 0; max-width: 39ch; font-size: 15px; }
+  .hv-hero-bottom { padding-block: 16px; }
+}
+@media (max-height: 700px) {
+  .hv-hero-masthead { row-gap: 10px; }
+  .hv-hero h1 { font-size: clamp(42px, 8svh, 92px); }
+  .hv-hero-kicker { margin-top: 10px; }
+  .hv-hero-blurb { font-size: 14px; }
+  .hv-hero-bottom { padding-block: 14px; }
+}
+
 .hv-svc, .hv-trusted, .hv-why { padding: clamp(72px, 9vw, 130px) var(--gutter); }
 .hv-svc .hv-head h2 { letter-spacing: 0; }
 .hv-svc-all { display: inline-flex; align-items: center; gap: 16px; font-size: 16px; padding-block: 10px; border-bottom: 1px solid currentColor; }

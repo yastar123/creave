@@ -34,6 +34,16 @@ describe("App routing", () => {
     });
   });
 
+  it("preserves the homepage hero copy and its existing CMS-capable media slot", async () => {
+    const page = await renderPage("/", defaultSiteContent);
+
+    expect(page.markup).toContain('id="hv-hero-title"');
+    expect(page.markup).toContain("Building brands people trust, remember, and choose.");
+    expect(page.markup).toContain("Social media &amp; high-conversion websites");
+    expect(page.markup).toContain("We engineer high-performance social media strategies");
+    expect(page.markup).toContain("class=\"hv-hero-cover\"");
+  });
+
   it("omits the About portfolio gallery and footer logo", async () => {
     const page = await renderPage("/about", defaultSiteContent);
 
