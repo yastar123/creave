@@ -1835,3 +1835,53 @@ img[loading="lazy"] { border-radius: inherit; }
   .sv-motion-frame i,
   .sv-motion-frame b { animation: none; }
 }
+
+.page-enter:has(.about-hero-statement) .inner-hero,
+.page-enter:has(.contact-layout) .inner-hero {
+  background: var(--studio-ink);
+  border-color: var(--studio-dark-line);
+  color: var(--studio-white);
+}
+.page-enter:has(.about-hero-statement) .inner-hero h1,
+.page-enter:has(.about-hero-statement) .about-hero-statement,
+.page-enter:has(.contact-layout) .inner-hero h1 { color: var(--studio-white); }
+.page-enter:has(.contact-layout) .inner-hero .eyebrow,
+.page-enter:has(.contact-layout) .inner-hero p { color: var(--studio-muted); }
+.page-enter:has(.contact-layout) .inner-hero .studio-button {
+  background: var(--studio-white);
+  border-color: var(--studio-white);
+  color: var(--studio-ink);
+}
+.page-enter:has(.contact-layout) .contact-layout { background: var(--studio-paper); }
+.page-enter:has(.contact-layout) .contact-info {
+  align-self: start;
+  min-width: 0;
+  padding: clamp(24px, 4vw, 56px);
+  border-radius: var(--r-card);
+  background: var(--studio-ink);
+  color: var(--studio-white);
+}
+.page-enter:has(.contact-layout) .contact-info h2,
+.page-enter:has(.contact-layout) .contact-info a { color: var(--studio-white); }
+.page-enter:has(.contact-layout) .contact-info .studio-button {
+  background: var(--studio-white);
+  border-color: var(--studio-white);
+  color: var(--studio-ink);
+}
+.page-enter:has(.contact-layout) .contact-form {
+  min-width: 0;
+  padding: clamp(24px, 4vw, 56px);
+  border: 1px solid var(--studio-line);
+  border-radius: var(--r-card);
+  background: var(--studio-white);
+  color: var(--studio-ink);
+}
+.page-enter:has(.contact-layout) .contact-form label { color: var(--studio-ink); }
+.page-enter:has(.contact-layout) .contact-form input::placeholder,
+.page-enter:has(.contact-layout) .contact-form textarea::placeholder {
+  color: var(--studio-grey);
+  opacity: 1;
+}
+@media (max-width: 900px) {
+  .page-enter:has(.contact-layout) .contact-layout { grid-template-columns: minmax(0, 1fr); }
+}
