@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertCircle, Database, Plus, Save, Trash2 } from "lucide-react";
+import { AlertCircle, ArrowDown, ArrowUp, Database, Plus, Save, Trash2 } from "lucide-react";
 
 import { useAdminSiteContent, useSaveSiteCollection } from "@/lib/cms-client";
 import {
@@ -135,6 +135,7 @@ type ServicePackage = {
   features: string[];
   featured?: boolean;
   badge?: string;
+  ctaLabel?: string;
 };
 
 function parseProjectGallery(value: string): ProjectGalleryItem[] | null {
@@ -266,6 +267,7 @@ function parseServicePackages(value: string): ServicePackage[] | null {
           : [],
         ...(record["featured"] === true ? { featured: true } : {}),
         ...(typeof record["badge"] === "string" ? { badge: record["badge"] } : {}),
+        ...(typeof record["ctaLabel"] === "string" ? { ctaLabel: record["ctaLabel"] } : {}),
       };
     });
   } catch {
@@ -297,6 +299,29 @@ function ServicePackagesField({
     onChange(JSON.stringify(validPackages.map((item, itemIndex) =>
       itemIndex === index ? { ...item, ...patch } : item,
     ), null, 2));
+  }
+  function movePackage(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= validPackages.length) return;
+    const next = [...validPackages];
+    [next[index], next[target]] = [next[target]!, next[index]!];
+    onChange(JSON.stringify(next, null, 2));
+  }
+  function updateFeature(packageIndex: number, featureIndex: number, value: string) {
+    const item = validPackages[packageIndex];
+    if (!item) return;
+    updatePackage(packageIndex, {
+      features: item.features.map((feature, index) => index === featureIndex ? value : feature).filter(Boolean),
+    });
+  }
+  function moveFeature(packageIndex: number, featureIndex: number, direction: -1 | 1) {
+    const item = validPackages[packageIndex];
+    if (!item) return;
+    const target = featureIndex + direction;
+    if (target < 0 || target >= item.features.length) return;
+    const next = [...item.features];
+    [next[featureIndex], next[target]] = [next[target]!, next[featureIndex]!];
+    updatePackage(packageIndex, { features: next });
   }
 
   return (
@@ -338,6 +363,14 @@ function ServicePackagesField({
               value={item.badge ?? ""}
             />
           </label>
+          <label>
+            <span>CTA label</span>
+            <input
+              aria-label={`Package ${index + 1} CTA label`}
+              onChange={(event) => updatePackage(index, { ctaLabel: event.target.value })}
+              value={item.ctaLabel ?? ""}
+            />
+          </label>
           <label className="ca-package-featured">
             <input
               aria-label={`Package ${index + 1} featured`}
@@ -356,17 +389,26 @@ function ServicePackagesField({
               value={item.description}
             />
           </label>
-          <label>
-            <span>Features <em>One item per line</em></span>
-            <textarea
-              aria-label={`Package ${index + 1} features`}
-              onChange={(event) => updatePackage(index, {
-                features: event.target.value.split("\n").map((feature) => feature.trim()).filter(Boolean),
-              })}
-              rows={5}
-              value={item.features.join("\n")}
-            />
-          </label>
+          <fieldset className="ca-package-features">
+            <legend>Features</legend>
+            {item.features.map((feature, featureIndex) => (
+              <div className="ca-package-feature-row" key={featureIndex}>
+                <input
+                  aria-label={`Package ${index + 1} feature ${featureIndex + 1}`}
+                  value={feature}
+                  onChange={(event) => updateFeature(index, featureIndex, event.target.value)}
+                />
+                <button className="ca-icon-button" aria-label={`Move package ${index + 1} feature ${featureIndex + 1} up`} disabled={featureIndex === 0} onClick={() => moveFeature(index, featureIndex, -1)} type="button"><ArrowUp size={14} /></button>
+                <button className="ca-icon-button" aria-label={`Move package ${index + 1} feature ${featureIndex + 1} down`} disabled={featureIndex === item.features.length - 1} onClick={() => moveFeature(index, featureIndex, 1)} type="button"><ArrowDown size={14} /></button>
+                <button className="ca-icon-button ca-remove-field" aria-label={`Remove package ${index + 1} feature ${featureIndex + 1}`} onClick={() => updatePackage(index, { features: item.features.filter((_, current) => current !== featureIndex) })} type="button"><Trash2 size={14} /></button>
+              </div>
+            ))}
+            <button className="ca-button ca-button-light" onClick={() => updatePackage(index, { features: [...item.features, ""] })} type="button"><Plus size={14} /> Add feature</button>
+          </fieldset>
+          <div className="ca-record-actions">
+            <button className="ca-icon-button" aria-label={`Move package ${index + 1} up`} disabled={index === 0} onClick={() => movePackage(index, -1)} type="button"><ArrowUp size={15} /></button>
+            <button className="ca-icon-button" aria-label={`Move package ${index + 1} down`} disabled={index === validPackages.length - 1} onClick={() => movePackage(index, 1)} type="button"><ArrowDown size={15} /></button>
+          </div>
           <button
             className="ca-button ca-button-danger"
             onClick={() => onChange(JSON.stringify(validPackages.filter((_, itemIndex) => itemIndex !== index), null, 2))}

@@ -54,6 +54,7 @@ export const siteContentCollectionSchemas = {
           features: z.array(z.string().trim().min(1).max(240)).max(30),
           featured: z.boolean().optional(),
           badge: z.string().trim().max(120).optional(),
+          ctaLabel: z.string().trim().max(120).optional(),
         }),
       ).max(20).optional(),
     }),

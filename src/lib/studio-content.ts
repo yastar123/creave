@@ -21,15 +21,27 @@ export const gallery = [
 
 export const defaultSocialMediaPackages = [
   {
-    name: 'Social Media 360°',
-    price: 'Price on request',
-    period: 'monthly',
-    description: 'A tailored monthly social media plan shaped around your brand, audience, and business goals.',
-    features: [
-      'Social media strategy and content planning',
-      'Organic short-form video for Instagram Reels and TikTok',
-      'Content management and performance reporting',
-    ],
+    name: 'Silver Foundation',
+    price: 'N$ 9900',
+    period: '/month',
+    description: 'Perfect for startups establishing a professional digital presence.',
+    ctaLabel: 'Request Private Discussion',
+    features: [],
+  },
+  {
+    name: 'Gold Growth',
+    price: 'N$ 17900',
+    period: '/month',
+    description: 'Designed for ambitious brands ready to scale with a data-driven strategy.',
+    ctaLabel: 'Request Private Discussion',
+    features: [],
+  },
+  {
+    name: 'Platinum Transformation',
+    price: 'Ask for pricing',
+    description: 'The ultimate solution for market leaders seeking total brand transformation.',
+    ctaLabel: 'Request Private Discussion',
+    features: [],
   },
 ];
 

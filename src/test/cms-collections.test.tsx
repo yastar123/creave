@@ -150,8 +150,8 @@ describe("CMS PostgreSQL content collections", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Package 1 price" }), {
       target: { value: "N$ 1 000" },
     });
-    fireEvent.change(screen.getByRole("textbox", { name: "Package 1 features" }), {
-      target: { value: "Responsive design\nCMS training" },
+    fireEvent.change(screen.getByRole("textbox", { name: "Package 1 feature 1" }), {
+      target: { value: "Responsive design" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save record" }));
 
@@ -160,8 +160,8 @@ describe("CMS PostgreSQL content collections", () => {
     expect(savedPackages?.[0]).toMatchObject({
       name: "Silver Website",
       price: "N$ 1 000",
-      features: ["Responsive design", "CMS training"],
     });
+    expect(savedPackages?.[0]?.features).toContain("Responsive design");
   });
 
   it("creates an article with a cover and body content", async () => {
@@ -260,10 +260,9 @@ describe("CMS PostgreSQL content collections", () => {
     await screen.findByRole("heading", { name: "Content collections" });
     fireEvent.click(screen.getByRole("button", { name: /social-media-management-namibia/ }));
 
-    expect(await screen.findByRole("textbox", { name: "Package 1 name" })).toHaveValue("Social Media 360°");
-    expect(screen.getByRole("textbox", { name: "Package 1 price" })).toHaveValue("Price on request");
-    expect((screen.getByRole("textbox", { name: "Package 1 features" }) as HTMLTextAreaElement).value)
-      .toContain("Organic short-form video");
+    expect(await screen.findByRole("textbox", { name: "Package 1 name" })).toHaveValue("Silver Foundation");
+    expect(screen.getByRole("textbox", { name: "Package 1 price" })).toHaveValue("N$ 9900");
+    expect(screen.getByRole("textbox", { name: "Package 1 CTA label" })).toHaveValue("Request Private Discussion");
     expect(screen.getByText(/select its Services record, update the fields below, then choose Save record/i)).toBeInTheDocument();
   });
 

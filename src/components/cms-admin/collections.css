@@ -57,6 +57,9 @@
 .ca-nested-packages details { display: grid; gap: 8px; color: #777d74; font-size: 10px; }
 .ca-nested-packages summary { cursor: pointer; }
 .ca-nested-packages details textarea { width: 100%; min-height: 120px; padding: 8px 9px; border: 1px solid #dedfd9; background: #fff; color: #292c28; font: 11px/1.55 'Geist', ui-sans-serif, sans-serif; }
+.ca-package-features { display: grid; gap: 8px; margin: 0; border: 1px solid #dedfd9; padding: 10px; }
+.ca-package-feature-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto auto; gap: 6px; align-items: center; }
+.ca-package-feature-row input { min-width: 0; height: 36px; }
 .ca-collection-feedback, .ca-collection-unsaved { display: flex; grid-column: 1 / -1; align-items: center; gap: 7px; margin: 0; color: #617246; font-size: 10px; }
 .ca-collection-feedback.is-error { color: #a34639; line-height: 1.6; }
 .ca-collection-unsaved { color: #8a6a2e; }

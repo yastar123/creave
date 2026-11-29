@@ -61,7 +61,7 @@ function Social() {
           <div className="sm-package-body">
             <span className="sm-package-label">What you get</span>
             <ul>{pkg.features.map(f => <li key={f}>{f}</li>)}</ul>
-            <Button variant="studio" asChild><a href={whatsappUrl} target="_blank" rel="noreferrer"><CmsText sectionId="packages" field="buttonLabel">Request private discussion</CmsText> <ArrowUpRight /></a></Button>
+            <Button variant="studio" asChild><a href={whatsappUrl} target="_blank" rel="noreferrer">{pkg.ctaLabel || <CmsText sectionId="packages" field="buttonLabel">Request Private Discussion</CmsText>} <ArrowUpRight /></a></Button>
           </div>
         </article>)}
       </div> : <p className="sm-package-empty">Package details are being prepared. Contact us for a tailored plan.</p>}
