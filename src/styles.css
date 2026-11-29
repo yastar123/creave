@@ -1463,6 +1463,10 @@ img[loading="lazy"] { border-radius: inherit; }
 .hv-why-card h3 { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; margin: 40px 0 10px; }
 .hv-why-card p { font-size: 16px; line-height: 1.5; opacity: .72; }
 .hv-why-cta { margin-top: 48px; display: flex; justify-content: center; }
+.hv-home-contact { display: flex; align-items: end; justify-content: space-between; gap: 40px; padding: clamp(72px, 9vw, 130px) var(--gutter); }
+.hv-home-contact h2 { max-width: 12ch; margin: 0; font-size: clamp(42px, 7vw, 100px); line-height: 1.04; letter-spacing: -.05em; }
+.hv-home-contact-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.about-hero-statement { max-width: 1000px; font-size: clamp(24px, 3.2vw, 48px); line-height: 1.18; font-weight: 400; }
 
 /* Alternating backgrounds for kept sections */
 .lh-page > .lh-section, .lh-page > .lh-stats { background: var(--studio-white); }
@@ -1475,6 +1479,7 @@ img[loading="lazy"] { border-radius: inherit; }
   .hv-why-card { min-height: 220px; }
 }
 @media (max-width: 560px) {
+  .hv-home-contact { align-items: start; flex-direction: column; gap: 28px; }
   .hv-why-grid { grid-template-columns: 1fr; }
   .hv-svc .hv-head { gap: 22px; margin-bottom: 32px; }
   .hv-svc-all { justify-self: start; }

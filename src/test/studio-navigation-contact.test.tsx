@@ -132,8 +132,8 @@ describe("public navigation and contact form", () => {
       footer: {
         description: "Footer studio story.",
         callout: "Let’s build\nsomething lasting.",
-        links: "Studio|/about",
-        legalLinks: "Terms|/terms",
+        links: "Studio|/about\nWork|/work\nJournal|/journal\nSocial portfolio|/social-media-portfolio\nExternal work|https://crevora.co/work",
+        legalLinks: "Terms|/terms\nJournal|/journal",
         socialLinks: "Instagram|https://instagram.com/crevora",
         studioLine: "Built in Windhoek.",
         marqueeText: "Make good things.",
@@ -167,6 +167,25 @@ describe("public navigation and contact form", () => {
     expect(document.querySelector(".footer-marquee-track")).not.toBeInTheDocument();
     expect(document.querySelector(".footer-nav a[href='/about']")).toHaveTextContent("Studio");
     expect(document.querySelector(".footer-legal a[href='/terms']")).toHaveTextContent("Terms");
+    for (const hiddenDestination of [
+      "/work",
+      "/journal",
+      "/social-media-portfolio",
+      "https://crevora.co/work",
+    ]) {
+      expect(document.querySelector(`.footer-nav a[href='${hiddenDestination}'], .footer-legal a[href='${hiddenDestination}']`)).not.toBeInTheDocument();
+    }
+    for (const requiredFooterPath of [
+      "/",
+      "/services",
+      "/about",
+      "/contact",
+      "/privacy-policy",
+      "/terms",
+    ]) {
+      expect(document.querySelector(`.footer-nav a[href='${requiredFooterPath}'], .footer-legal a[href='${requiredFooterPath}']`)).toBeInTheDocument();
+    }
+    expect(document.querySelector(".footer-nav a[href='/journal']")).not.toBeInTheDocument();
     expect(document.querySelector(".footer-socials a[href='https://instagram.com/crevora']")).toHaveAttribute(
       "aria-label",
       "CREVORA on Instagram",
@@ -199,8 +218,12 @@ describe("public navigation and contact form", () => {
       settings: { ...defaultCmsGlobals.settings, whatsapp: whatsappUrl },
     });
 
-    const cta = await screen.findByRole("link", { name: /Book a discovery call/ });
-    await waitFor(() => expect(cta).toHaveAttribute("href", whatsappUrl));
+    await waitFor(() => {
+      expect(document.querySelector(".hv-home-contact-actions a[href^='https://wa.me/']")).toHaveAttribute(
+        "href",
+        whatsappUrl,
+      );
+    });
   });
 
   it("validates required fields and privacy consent before sending", async () => {

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { useCmsPageSections } from '@/components/cms-sections';
 import { homepageServiceMediaFields } from '@/lib/cms-page-defaults';
 import { parseCmsMediaOverrides, resolveCmsMedia } from '@/lib/cms-media-overrides';
+import { HOME_SECTIONS_ENABLED, HIDDEN_ROUTE_LINKS_ENABLED } from '@/lib/home-sections';
 
 /** Full-bleed project-led opening, without scroll-pinned phases. */
 export function BoldHero() {
@@ -31,8 +32,8 @@ export function BoldHero() {
         <span>{hero?.["bottomLabel"] ?? 'Social media. Identity. Content. Digital.'}</span>
       </div>
       <div className="hv-hero-links">
-        <Button asChild variant="ghost" className="hv-hero-link"><Link to="/contact">{hero?.["buttonLabel"] ?? 'Start a conversation'} <ArrowUpRight /></Link></Button>
-        {featuredProject && <Button asChild variant="ghost" className="hv-hero-project"><Link to="/work/$slug" params={{ slug: featuredProject.slug }}><span>{featuredProject.name} <small>{featuredProject.category} · Portfolio</small></span><ArrowUpRight /></Link></Button>}
+        {HOME_SECTIONS_ENABLED.heroContactCta && <Button asChild variant="ghost" className="hv-hero-link"><Link to="/contact">{hero?.["buttonLabel"] ?? 'Start a conversation'} <ArrowUpRight /></Link></Button>}
+        {HOME_SECTIONS_ENABLED.selectedWork && HIDDEN_ROUTE_LINKS_ENABLED && featuredProject && <Button asChild variant="ghost" className="hv-hero-project"><Link to="/work/$slug" params={{ slug: featuredProject.slug }}><span>{featuredProject.name} <small>{featuredProject.category} · Portfolio</small></span><ArrowUpRight /></Link></Button>}
       </div>
     </div>
   </section>;

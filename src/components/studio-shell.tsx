@@ -14,6 +14,7 @@ import { useSiteContent } from '@/lib/site-content-context';
 import { resolveSocialProfiles } from '@/lib/social-profile-links';
 import { SiteMedia } from '@/components/site-media';
 import { services as defaultServices } from '@/lib/studio-content';
+import { HIDDEN_ROUTE_LINKS_ENABLED } from '@/lib/home-sections';
 
 export const whatsapp = 'https://wa.me/264815781719?text=Hi%20CREVORA%2C%20I%27d%20love%20to%20talk%20about%20my%20brand.';
 const nav = [
@@ -23,10 +24,14 @@ const nav = [
   { title: 'Contact', to: '/contact' },
 ] as const;
 const footerNav = [
+  { title: 'Home', to: '/' },
   { title: 'Services', to: '/services' },
   { title: 'About', to: '/about' },
-  { title: 'Journal', to: '/journal' },
   { title: 'Contact', to: '/contact' },
+] as const;
+const requiredLegalNav = [
+  { title: 'Privacy Policy', to: '/privacy-policy' },
+  { title: 'Terms', to: '/terms' },
 ] as const;
 const StudioGlobalsContext = createContext<CmsGlobals | null>(null);
 
@@ -57,6 +62,33 @@ function parseLinks(value: string | undefined, fallback: readonly { title: strin
     })
     .filter((item): item is { title: string; to: string } => item !== null);
   return parsed.length ? parsed : fallback;
+}
+
+function isHiddenRouteLink(to: string) {
+  if (HIDDEN_ROUTE_LINKS_ENABLED) return false;
+  let destination = to;
+  if (/^https?:\/\//i.test(destination)) {
+    try {
+      const url = new URL(destination);
+      if (!["crevora.co", "www.crevora.co"].includes(url.hostname)) return false;
+      destination = url.pathname;
+    } catch {
+      return false;
+    }
+  }
+  const path = destination.split(/[?#]/, 1)[0] ?? '';
+  return /^\/(?:work(?:\/|$)|journal(?:\/|$)|social-media-portfolio(?:\/|$))/.test(path);
+}
+
+function withRequiredLinks(
+  configured: readonly { title: string; to: string }[],
+  required: readonly { title: string; to: string }[],
+) {
+  const links = configured.filter((item) => !isHiddenRouteLink(item.to));
+  for (const item of required) {
+    if (!links.some((link) => link.to === item.to)) links.push(item);
+  }
+  return links;
 }
 
 function cmsPageId(pathname: string) {
@@ -112,8 +144,14 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
   const navItems = nav;
   const mobileNavItems = nav;
   const headerNote = (cmsGlobals.navbar['studioNote'] || 'Independent minds.\nIntentional work.').split('\n');
-  const footerLinks = Object.prototype.hasOwnProperty.call(cmsGlobals.footer, 'links') ? parseLinks(cmsGlobals.footer['links'], []) : parseLinks(undefined, [...footerNav, { title: 'Social Media Marketing', to: '/social-media-management-namibia' }]);
-  const legalFooterLinks = Object.prototype.hasOwnProperty.call(cmsGlobals.footer, 'legalLinks') ? parseLinks(cmsGlobals.footer['legalLinks'], []) : legalLinks;
+  const footerLinks = withRequiredLinks(
+    parseLinks(cmsGlobals.footer['links'], []),
+    footerNav,
+  );
+  const legalFooterLinks = withRequiredLinks(
+    parseLinks(cmsGlobals.footer['legalLinks'], legalLinks),
+    requiredLegalNav,
+  );
   const renderedSocialLinks = resolveSocialProfiles(socials, cmsGlobals.footer['socialLinks']);
   const openServices = () => {
     window.clearTimeout(closeTimer.current);

@@ -22,3 +22,11 @@ export function pageHead(title: string, description: string) {
     ],
   };
 }
+
+export function noindexPageHead(title: string, description: string) {
+  const head = pageHead(title, description);
+  return {
+    ...head,
+    meta: [...head.meta, { name: "robots", content: "noindex, nofollow" }],
+  };
+}

@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteContentProvider } from "../lib/site-content-context";
 import type { SiteContent } from "../lib/site-content-shared";
+import { HIDDEN_ROUTE_LINKS_ENABLED } from "../lib/home-sections";
 
 function NotFoundComponent() {
   return (
@@ -23,8 +24,8 @@ function NotFoundComponent() {
         <Link to="/">Home</Link>
         <Link to="/services">Services</Link>
         <Link to="/social-media-management-namibia">Social Media Marketing</Link>
-        <Link to="/journal">Journal</Link>
         <Link to="/about">About</Link>
+        {HIDDEN_ROUTE_LINKS_ENABLED && <Link to="/journal">Journal</Link>}
       </nav>
       <Link to="/contact" className="status-cta">Start a conversation</Link>
     </main>

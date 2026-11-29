@@ -43,10 +43,44 @@ describe("App routing", () => {
     expect(page.markup).not.toContain("footer-marquee");
   });
 
-  it("renders Trusted by CMS copy even before client records are added", async () => {
+  it("keeps deferred homepage sections hidden while showing the contact CTA", async () => {
     const page = await renderPage("/", defaultSiteContent);
 
-    expect(page.markup).toContain("Professional experience with 10+ brands");
-    expect(page.markup).toContain("Namibian and international businesses");
+    for (const hiddenCopy of [
+      "Professional experience with 10+ brands",
+      "One studio — adapted to your business",
+      "Real results, not just a portfolio.",
+      "Different by design.",
+      "Why CREVORA",
+      "Good starts with a good conversation.",
+      "Fresh perspectives.",
+    ]) {
+      expect(page.markup).not.toContain(hiddenCopy);
+    }
+    expect(page.markup).toContain("What we do");
+    expect(page.markup).toContain("Have a project in mind?");
+    expect(page.markup).toContain('href="/contact"');
+    expect(page.markup).toContain('href="https://wa.me/');
+    expect(page.markup).not.toContain('class="hv-hero-link"');
+    expect(page.markup).not.toContain('href="/work/');
   });
+
+  it("keeps hidden portfolio and journal routes noindex and without internal route links", async () => {
+    const hiddenPaths = [
+      "/work",
+      `/work/${defaultSiteContent.projects[0]?.slug}`,
+      "/social-media-portfolio",
+      "/journal",
+      `/journal/${defaultSiteContent.articles[0]?.slug}`,
+    ];
+    for (const path of hiddenPaths) {
+      const page = await renderPage(path, defaultSiteContent);
+      expect(page.head.meta).toContainEqual({
+        name: "robots",
+        content: "noindex, nofollow",
+      });
+      expect(page.markup).not.toMatch(/href="\/(?:work(?:\/|")|journal(?:\/|")|social-media-portfolio)/);
+    }
+  });
+
 });

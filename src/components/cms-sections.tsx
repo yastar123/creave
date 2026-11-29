@@ -6,6 +6,7 @@ import { cmsPageDefaultSections } from "@/lib/cms-page-defaults";
 import type { CmsSection } from "@/lib/cms-shared";
 import { CMS_PREVIEW_READY, isCmsPreviewFrame, isCmsPreviewUpdate } from "@/lib/cms-preview";
 import { SiteMedia } from "@/components/site-media";
+import { HIDDEN_ROUTE_LINKS_ENABLED } from "@/lib/home-sections";
 
 type CmsPageContextValue = {
   pageId: string;
@@ -94,6 +95,21 @@ function lines(value: string | undefined) {
 
 function safeHref(value: string | undefined) {
   const href = value?.trim() ?? "";
+  let destination = href;
+  if (/^https?:\/\//i.test(destination)) {
+    try {
+      const url = new URL(destination);
+      if (!["crevora.co", "www.crevora.co"].includes(url.hostname)) return href;
+      destination = url.pathname;
+    } catch {
+      return "";
+    }
+  }
+  const path = destination.split(/[?#]/, 1)[0] ?? "";
+  if (
+    !HIDDEN_ROUTE_LINKS_ENABLED
+    && /^\/(?:work(?:\/|$)|journal(?:\/|$)|social-media-portfolio(?:\/|$))/i.test(path)
+  ) return "";
   if (/^(https?:|mailto:|tel:|\/|#)/i.test(href)) return href;
   return "";
 }

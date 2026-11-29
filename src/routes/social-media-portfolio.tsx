@@ -3,14 +3,14 @@ import { ArrowUpRight, Play } from 'lucide-react';
 import { StudioShell } from '@/components/studio-shell';
 import { CmsPageBlock, CmsText } from '@/components/cms-sections';
 import { Button } from '@/components/ui/button';
-import { pageHead } from '@/lib/studio-utils';
+import { noindexPageHead } from '@/lib/studio-utils';
 import { useSiteContent } from '@/lib/site-content-context';
 import { SiteMedia } from '@/components/site-media';
 import { useCmsPageSections } from '@/components/cms-sections';
 import { parseCmsMediaOverrides, resolveCmsMedia } from '@/lib/cms-media-overrides';
 
 export const Route = createFileRoute('/social-media-portfolio')({
-  head: () => pageHead('Social Media Portfolio — Reels, TikTok & Content', 'Short-form video, Instagram and TikTok content created by CREVORA for brands in Namibia.'),
+  head: () => noindexPageHead('Social Media Portfolio — Reels, TikTok & Content', 'Short-form video, Instagram and TikTok content created by CREVORA for brands in Namibia.'),
   component: SocialPortfolio,
 });
 
