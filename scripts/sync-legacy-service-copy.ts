@@ -42,6 +42,7 @@ function isEqual(left: unknown, right: unknown) {
 export function planLegacyServiceCopySync(
   collectionItems: unknown,
   pageRows: readonly CmsPageRow[],
+  options: { includePageCopy?: boolean; servicePaths?: readonly string[] } = {},
 ) {
   const changes: SyncChange[] = [];
   const warnings: string[] = [];
@@ -50,7 +51,9 @@ export function planLegacyServiceCopySync(
   if (!Array.isArray(collectionItems)) {
     warnings.push("The services collection is missing or is not an array; package defaults were skipped.");
   } else {
-    for (const target of servicePackages) {
+    for (const target of servicePackages.filter(
+      (item) => !options.servicePaths || options.servicePaths.includes(item.to),
+    )) {
       const serviceIndex = nextItems.findIndex(
         (item) => isRecord(item) && item["to"] === target.to,
       );
@@ -119,7 +122,7 @@ export function planLegacyServiceCopySync(
   }
 
   const pageUpdates: PageUpdate[] = [];
-  for (const pageId of Object.keys(pageSections)) {
+  for (const pageId of options.includePageCopy === false ? [] : Object.keys(pageSections)) {
     const storedPage = pageRows.find((page) => page.page_id === pageId);
     if (!storedPage) {
       warnings.push(`No stored CMS page found for ${pageId}; page copy was skipped.`);
@@ -227,15 +230,19 @@ async function run() {
   if (args.includes("--help")) {
     console.log("Dry run: npx tsx scripts/sync-legacy-service-copy.ts");
     console.log("Apply: npx tsx scripts/sync-legacy-service-copy.ts --apply --backup <new-json-file>");
+    console.log("Social Media only: add --social-media-only to limit synchronization to that service's packages.");
     console.log("The legacy Social Media 360° package is replaced by the three approved Social Media packages.");
     return;
   }
   let apply = false;
+  let socialMediaOnly = false;
   let backupPath: string | undefined;
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
     if (arg === "--apply" && !apply) {
       apply = true;
+    } else if (arg === "--social-media-only" && !socialMediaOnly) {
+      socialMediaOnly = true;
     } else if (arg === "--backup" && !backupPath && args[index + 1]) {
       backupPath = args[index + 1];
       index += 1;
@@ -250,12 +257,18 @@ async function run() {
   const connectionString = process.env["DATABASE_URL"];
   if (!connectionString) throw new Error("DATABASE_URL is missing.");
 
+  const syncOptions = socialMediaOnly
+    ? {
+      includePageCopy: false,
+      servicePaths: ["/social-media-management-namibia"],
+    }
+    : {};
   const pool = new Pool({ connectionString });
   const client = await pool.connect();
   try {
     if (!apply) {
       const snapshot = await fetchSnapshot(client);
-      const plan = planLegacyServiceCopySync(snapshot.collectionItems, snapshot.pageRows);
+      const plan = planLegacyServiceCopySync(snapshot.collectionItems, snapshot.pageRows, syncOptions);
       console.log(JSON.stringify({ changes: plan.changes, warnings: plan.warnings }, null, 2));
       return;
     }
@@ -263,7 +276,7 @@ async function run() {
     await client.query("BEGIN");
     try {
       const snapshot = await fetchSnapshot(client, true);
-      const plan = planLegacyServiceCopySync(snapshot.collectionItems, snapshot.pageRows);
+      const plan = planLegacyServiceCopySync(snapshot.collectionItems, snapshot.pageRows, syncOptions);
       if (plan.changes.length === 0) {
         await client.query("COMMIT");
         console.log(JSON.stringify({ changes: [], warnings: plan.warnings }, null, 2));

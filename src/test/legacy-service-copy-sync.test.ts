@@ -137,7 +137,10 @@ describe("legacy service copy sync plan", () => {
         sections: getCmsPageDefaultSections("web-solutions"),
       },
       { page_id: "about", sections: getCmsPageDefaultSections("about") },
-    ]);
+    ], {
+      includePageCopy: false,
+      servicePaths: ["/social-media-management-namibia"],
+    });
 
     const social = (plan.collectionItems as typeof services).find(
       (item) => item.to === "/social-media-management-namibia",
@@ -153,6 +156,8 @@ describe("legacy service copy sync plan", () => {
       before: expect.objectContaining({ price: "Price on request" }),
       after: null,
     });
+    expect(plan.changes.every((change) => change.path.includes("/social-media-management-namibia"))).toBe(true);
+    expect(plan.pageUpdates).toEqual([]);
     expect(plan.warnings).toEqual([]);
   });
 });
