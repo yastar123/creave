@@ -122,7 +122,10 @@ export function useSaveSiteCollection() {
         { method: "PUT", body: JSON.stringify({ items }) },
       ),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["cms", "admin", "collections"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["cms", "admin", "collections"] }),
+        queryClient.invalidateQueries({ queryKey: ["cms", "public", "collections"] }),
+      ]);
     },
   });
 }

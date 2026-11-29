@@ -1452,6 +1452,7 @@ img[loading="lazy"] { border-radius: inherit; }
 .hv-marquee ul { display: flex; width: max-content; list-style: none; margin: 0; padding: 0; gap: 16px; animation: trusted-scroll 34s linear infinite; }
 .hv-marquee li { display: flex; align-items: center; gap: 16px; padding: 26px 40px; border: 1px solid var(--studio-dark-line); border-radius: 20px; font-size: 20px; font-weight: 600; }
 .hv-marquee img { height: 44px; width: auto; filter: brightness(0) invert(1); }
+.hv-marquee li a { display: inline-flex; align-items: center; gap: 16px; color: inherit; }
 .hv-marquee:hover ul { animation-play-state: paused; }
 
 .hv-why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }

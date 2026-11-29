@@ -46,7 +46,7 @@ describe("App routing", () => {
   it("renders Trusted by CMS copy even before client records are added", async () => {
     const page = await renderPage("/", defaultSiteContent);
 
-    expect(page.markup).toContain("Trusted by businesses across Namibia");
-    expect(page.markup).toContain("Businesses across Namibia");
+    expect(page.markup).toContain("Professional experience with 10+ brands");
+    expect(page.markup).toContain("Namibian and international businesses");
   });
 });

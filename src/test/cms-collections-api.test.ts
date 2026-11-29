@@ -124,6 +124,26 @@ describe("CMS collection API", () => {
     expect(storedContent.services).toHaveLength(defaultSiteContent.services.length);
   });
 
+  it("saves and returns Trusted By logos and names through the public collection", async () => {
+    const headers = { Cookie: makeAdminCookie(), "Content-Type": "application/json" };
+    const trusted = [
+      { name: "Example Namibia", logo: "/uploads/example-namibia.webp", url: "https://example.test" },
+      { name: "North Studio", logo: "/uploads/north-studio.png" },
+    ];
+
+    const saved = await fetch(`${origin}/api/cms/admin/collections/trustedBy`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ items: trusted }),
+    });
+    expect(saved.status).toBe(200);
+
+    const publicResponse = await fetch(`${origin}/api/cms/public-collections`);
+    expect(publicResponse.status).toBe(200);
+    const publicContent = await publicResponse.json() as { content: { trustedBy: typeof trusted } };
+    expect(publicContent.content.trustedBy).toEqual(trusted);
+  });
+
   it("accepts video-only project, article, and gallery media", async () => {
     const headers = { Cookie: makeAdminCookie(), "Content-Type": "application/json" };
     const project = { ...defaultSiteContent.projects[0]! };

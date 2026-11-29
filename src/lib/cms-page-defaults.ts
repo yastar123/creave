@@ -47,8 +47,8 @@ export const cmsPageDefaultSections: Record<string, CmsSection[]> = {
       ...mediaOverrides,
     }),
     section("trusted", "text", "Trusted by", {
-      heading: "Trusted by businesses across Namibia",
-      note: "Businesses across Namibia",
+      heading: "Professional experience with 10+ brands",
+      note: "Namibian and international businesses",
       ...mediaOverrides,
     }),
     section("industries", "cards", "Industry tabs", {

@@ -140,8 +140,16 @@ export function BoldTrusted() {
   });
   const heading = trustedSection?.fields["heading"];
   return <section className="hv-trusted hv-dark" aria-labelledby="hv-trusted-title">
-    <div className="hv-head hv-head-sm"><h2 id="hv-trusted-title">{heading ?? 'Trusted by businesses across Namibia'}</h2><p>{trustedSection?.fields["note"] ?? 'Businesses across Namibia'}</p></div>
-    <div className="hv-marquee"><ul>{loop.map((c, i) => <li key={i} aria-hidden={i >= trustedBy.length}>{c.logo ? <SiteImage src={c.logo} alt="" loading="lazy" /> : null}<span>{c.name}</span></li>)}</ul></div>
+    <div className="hv-head hv-head-sm"><h2 id="hv-trusted-title">{heading ?? 'Professional experience with 10+ brands'}</h2><p>{trustedSection?.fields["note"] ?? 'Namibian and international businesses'}</p></div>
+    <div className="hv-marquee"><ul>{loop.map((c, i) => {
+      const content = <>
+        {c.logo ? <SiteImage src={c.logo} alt={i < trustedBy.length ? c.name : ''} loading="lazy" /> : null}
+        <span>{c.name}</span>
+      </>;
+      return <li key={`${c.name}-${i}`} aria-hidden={i >= trustedBy.length}>
+        {c.url ? <a href={c.url} target="_blank" rel="noreferrer" aria-label={`Visit ${c.name}`}>{content}</a> : content}
+      </li>;
+    })}</ul></div>
   </section>;
 }
 

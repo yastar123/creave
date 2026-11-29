@@ -54,8 +54,8 @@ describe("editable page content defaults", () => {
       buttonLabel: "Book a discovery call",
     });
     expect(fieldsFor("home", "trusted")).toMatchObject({
-      heading: "Trusted by businesses across Namibia",
-      note: "Businesses across Namibia",
+      heading: "Professional experience with 10+ brands",
+      note: "Namibian and international businesses",
     });
     expect(fieldsFor("home", "work")).toMatchObject({
       headingStart: "Different",
