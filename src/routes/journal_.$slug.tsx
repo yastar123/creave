@@ -7,11 +7,12 @@ import { useSiteContent } from '@/lib/site-content-context';
 import { SiteMedia } from '@/components/site-media';
 import { useCmsPageSections } from '@/components/cms-sections';
 import { parseCmsMediaOverrides, resolveCmsMedia } from '@/lib/cms-media-overrides';
+import { ArticleMarkdown } from '@/components/article-markdown';
 
 export const Route = createFileRoute('/journal_/$slug')({
   loader: ({ params, context }) => {
     const article = context.siteContent.articles.find(a => a.slug === params.slug);
-    if (!article) throw notFound();
+    if (!article || article.status === "draft") throw notFound();
     return { article };
   },
   head: ({ loaderData }) => {
@@ -38,7 +39,7 @@ function ArticlePage() {
     <article>
       <header className="inner-hero article-hero"><Link to="/journal" className="article-back"><ArrowLeft size={14} /> Journal</Link><span className="eyebrow">{a.category} / <time dateTime={a.date}>{formatDate(a.date)}</time> / {a.author}</span><h1>{a.title}</h1><p>{a.excerpt}</p></header>
       {(article.image || article.video) && <figure className="article-cover"><SiteMedia src={article.image} video={article.video} alt={article.imageAlt ?? ''} /></figure>}
-      <div className="article-body section-pad">{a.body.map((p, i) => <p key={i}>{p}</p>)}
+      <div className="article-body section-pad"><ArticleMarkdown body={a.body} />
         <aside className="article-cta"><span className="eyebrow">Related service</span><Link to={a.related.to} className="text-cta">{a.related.label} <ArrowUpRight /></Link><Button variant="studio" asChild><Link to="/contact">Let’s talk about your brand <ArrowUpRight /></Link></Button></aside>
       </div>
     </article>

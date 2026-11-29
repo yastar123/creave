@@ -124,6 +124,28 @@ describe("CMS collection API", () => {
     expect(storedContent.services).toHaveLength(defaultSiteContent.services.length);
   });
 
+  it("keeps draft articles out of public collections", async () => {
+    const headers = { Cookie: makeAdminCookie(), "Content-Type": "application/json" };
+    const draft = { ...defaultSiteContent.articles[0]!, slug: "private-draft", status: "draft" as const };
+    const published = { ...defaultSiteContent.articles[1]!, slug: "public-story", status: "published" as const };
+
+    const saved = await fetch(`${origin}/api/cms/admin/collections/articles`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ items: [draft, published] }),
+    });
+    expect(saved.status).toBe(200);
+
+    const admin = await fetch(`${origin}/api/cms/admin/collections`, { headers });
+    const adminContent = await admin.json() as { content: { articles: Array<{ slug: string; status?: string }> } };
+    expect(adminContent.content.articles.map((article) => article.slug)).toContain("private-draft");
+
+    const publicResponse = await fetch(`${origin}/api/cms/public-collections`);
+    const publicContent = await publicResponse.json() as { content: { articles: Array<{ slug: string; status?: string }> } };
+    expect(publicContent.content.articles.map((article) => article.slug)).toContain("public-story");
+    expect(publicContent.content.articles.map((article) => article.slug)).not.toContain("private-draft");
+  });
+
   it("saves and returns Trusted By logos and names through the public collection", async () => {
     const headers = { Cookie: makeAdminCookie(), "Content-Type": "application/json" };
     const trusted = [

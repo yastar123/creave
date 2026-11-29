@@ -204,7 +204,7 @@ async function viteCleanup() {
 }
 
 async function renderReactPage(url: string): Promise<RenderedPage> {
-  const [renderer, content] = await Promise.all([loadPageRenderer(), loadSiteContent(pool)]);
+  const [renderer, content] = await Promise.all([loadPageRenderer(), loadSiteContent(pool, true)]);
   return renderer.renderPage(url, content);
 }
 

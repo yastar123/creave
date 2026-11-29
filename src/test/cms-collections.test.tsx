@@ -189,7 +189,7 @@ describe("CMS PostgreSQL content collections", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Author" }), {
       target: { value: "CREVORA Studio" },
     });
-    fireEvent.change(screen.getByRole("textbox", { name: "Body" }), {
+    fireEvent.change(screen.getByRole("textbox", { name: "Article body Markdown" }), {
       target: { value: "First paragraph.\nSecond paragraph." },
     });
     fireEvent.change(screen.getByRole("textbox", { name: "Related" }), {

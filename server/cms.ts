@@ -170,7 +170,7 @@ export async function initializeCmsPages(pool: Pool) {
   }
 }
 
-export async function loadSiteContent(pool: Pool): Promise<SiteContent> {
+export async function loadSiteContent(pool: Pool, publicOnly = false): Promise<SiteContent> {
   const result = await pool.query<{ collection_key: string; items: unknown }>(
     "SELECT collection_key, items FROM public.cms_content_collections",
   );
@@ -188,12 +188,17 @@ export async function loadSiteContent(pool: Pool): Promise<SiteContent> {
     content[key] = parsed.data;
   }
 
-  return siteContentSchema.parse(content);
+  const parsed = siteContentSchema.parse(content);
+  if (!publicOnly) return parsed;
+  return {
+    ...parsed,
+    articles: parsed.articles.filter((article) => (article.status ?? "published") === "published"),
+  };
 }
 
 export function registerCmsRoutes(app: Express, pool: Pool) {
   app.get("/api/cms/public-collections", async (_request, response) => {
-    const content = await loadSiteContent(pool);
+    const content = await loadSiteContent(pool, true);
     response.setHeader("Cache-Control", "no-store");
     response.json({ content });
   });

@@ -8,6 +8,7 @@ import {
 } from "@/lib/site-content-shared";
 import { defaultSocialMediaPackages, defaultWebsitePackages } from "@/lib/studio-content";
 import { CmsMediaField } from "./media-field";
+import { ArticleMarkdown } from "@/components/article-markdown";
 
 import "./collections.css";
 
@@ -61,6 +62,7 @@ function blankRecord(key: SiteContentCollection): Record<string, unknown> {
       date: "",
       author: "",
       body: [],
+      status: "published",
       related: { label: "", to: "" },
       image: "",
       video: "",
@@ -451,6 +453,7 @@ export function CmsCollections() {
   const [dirty, setDirty] = useState(false);
   const [validationError, setValidationError] = useState("");
   const [savedLabel, setSavedLabel] = useState("");
+  const [articlePreview, setArticlePreview] = useState(false);
 
   const items = useMemo(() => query.data?.content[activeKey] ?? [], [activeKey, query.data]);
   const selectedItem = selectedIndex === null ? undefined : items[selectedIndex];
@@ -508,6 +511,7 @@ export function CmsCollections() {
     setDirty(false);
     setValidationError("");
     setSavedLabel("");
+    setArticlePreview(false);
   }
 
   function chooseRecord(index: number) {
@@ -517,6 +521,7 @@ export function CmsCollections() {
     setDirty(false);
     setValidationError("");
     setSavedLabel("");
+    setArticlePreview(false);
   }
 
   function createRecord() {
@@ -527,6 +532,7 @@ export function CmsCollections() {
     setDirty(false);
     setValidationError("");
     setSavedLabel("");
+    setArticlePreview(false);
   }
 
   async function saveRecord() {
@@ -549,8 +555,28 @@ export function CmsCollections() {
       return;
     }
 
+    if (activeKey === "articles") {
+      const slugs = nextItems
+        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
+        .map((item) => typeof item.slug === "string" ? item.slug.trim().toLowerCase() : "");
+      if (new Set(slugs).size !== slugs.length) {
+        setValidationError("Article slug must be unique. Another article already uses this slug.");
+        return;
+      }
+    }
+
     setValidationError("");
     setSavedLabel("");
+    if (activeKey === "articles") {
+      const serializedSize = new Blob([JSON.stringify(nextItems)]).size;
+      if (serializedSize > 700_000) {
+        setValidationError("This Articles collection exceeds the 700 KB limit.");
+        return;
+      }
+      if (serializedSize > 560_000) {
+        setSavedLabel("Warning: Articles collection is above 80% of the 700 KB limit.");
+      }
+    }
     try {
       await save.mutateAsync({ key: activeKey, items: nextItems });
       setCreating(false);
@@ -672,10 +698,48 @@ export function CmsCollections() {
                 const mediaKind = field === "video" ? "video" : ["image", "logo"].includes(field) ? "image" : null;
                 const projectGallery = activeKey === "projects" && field === "gallery";
                 const servicePackages = activeKey === "services" && field === "packages";
+                const articleStatus = activeKey === "articles" && field === "status";
+                const articleBody = activeKey === "articles" && field === "body";
                 return (
                   <label className={`ca-record-field ${complex || isLineList || isLongText ? "is-wide" : ""}`} key={field}>
                     <span>{prettyFieldName(field)}{complex && <em>JSON</em>}{isLineList && <em>One item per line</em>}</span>
-                    {projectGallery ? (
+                    {articleStatus ? (
+                      <select
+                        aria-label="Article status"
+                        value={value || "published"}
+                        onChange={(event) => {
+                          setFields((current) => ({ ...current, status: event.target.value }));
+                          setDirty(true);
+                          setValidationError("");
+                          setSavedLabel("");
+                        }}
+                      >
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                      </select>
+                    ) : articleBody ? (
+                      <div className="ca-article-editor">
+                        <div className="ca-article-editor-tabs">
+                          <button type="button" className={!articlePreview ? "is-active" : ""} onClick={() => setArticlePreview(false)}>Markdown</button>
+                          <button type="button" className={articlePreview ? "is-active" : ""} onClick={() => setArticlePreview(true)}>Preview</button>
+                        </div>
+                        {!articlePreview ? (
+                          <textarea
+                            aria-label="Article body Markdown"
+                            rows={14}
+                            value={value}
+                            onChange={(event) => {
+                              setFields((current) => ({ ...current, body: event.target.value }));
+                              setDirty(true);
+                              setValidationError("");
+                              setSavedLabel("");
+                            }}
+                          />
+                        ) : (
+                          <div className="article-body ca-article-preview"><ArticleMarkdown body={value.split("\n")} /></div>
+                        )}
+                      </div>
+                    ) : projectGallery ? (
                       <ProjectGalleryMediaField
                         onChange={(nextValue) => {
                           setFields((current) => ({ ...current, [field]: nextValue }));
@@ -724,7 +788,20 @@ export function CmsCollections() {
                         aria-label={prettyFieldName(field)}
                         value={value}
                         onChange={(event) => {
-                          setFields((current) => ({ ...current, [field]: event.target.value }));
+                          const nextValue = event.target.value;
+                          setFields((current) => {
+                            const next = { ...current, [field]: nextValue };
+                            if (activeKey === "articles" && field === "title" && (creating || !current.slug)) {
+                              next.slug = nextValue
+                                .toLowerCase()
+                                .normalize("NFKD")
+                                .replace(/[\u0300-\u036f]/g, "")
+                                .replace(/[^a-z0-9]+/g, "-")
+                                .replace(/^-+|-+$/g, "")
+                                .slice(0, 120);
+                            }
+                            return next;
+                          });
                           setDirty(true);
                           setValidationError("");
                           setSavedLabel("");

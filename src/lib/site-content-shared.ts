@@ -98,6 +98,7 @@ export const siteContentCollectionSchemas = {
       image: publicImage.optional(),
       video: publicMedia.optional(),
       imageAlt: z.string().trim().max(500).optional(),
+      status: z.enum(["draft", "published"]).optional().default("published"),
     }),
   ).max(500),
   gallery: z.array(
