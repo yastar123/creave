@@ -22,6 +22,9 @@ const servicePackages = [
   },
   { to: "/web-solutions-namibia", packages: defaultWebsitePackages },
 ];
+const legacyPackageNamesReplacedByDefaults: Record<string, readonly string[]> = {
+  "/social-media-management-namibia": ["Social Media 360°"],
+};
 const pageSections: Record<string, readonly string[]> = {
   "social-media-management": ["hero", "intro", "packages", "faq"],
   "web-solutions": ["hero", "intro", "packages", "faq"],
@@ -83,11 +86,29 @@ export function planLegacyServiceCopySync(
         }
         return merged;
       });
+      const replacedLegacyNames = new Set(
+        legacyPackageNamesReplacedByDefaults[target.to] ?? [],
+      );
       nextPackages.push(
         ...previousPackages.filter(
-          (pkg) => !isRecord(pkg)
-            || typeof pkg["name"] !== "string"
-            || !desiredNames.has(pkg["name"]),
+          (pkg) => {
+            if (
+              isRecord(pkg)
+              && typeof pkg["name"] === "string"
+              && replacedLegacyNames.has(pkg["name"])
+              && !desiredNames.has(pkg["name"])
+            ) {
+              changes.push({
+                path: `services[${target.to}].packages[${pkg["name"]}]`,
+                before: pkg,
+                after: null,
+              });
+              return false;
+            }
+            return !isRecord(pkg)
+              || typeof pkg["name"] !== "string"
+              || !desiredNames.has(pkg["name"]);
+          },
         ),
       );
 
@@ -206,6 +227,7 @@ async function run() {
   if (args.includes("--help")) {
     console.log("Dry run: npx tsx scripts/sync-legacy-service-copy.ts");
     console.log("Apply: npx tsx scripts/sync-legacy-service-copy.ts --apply --backup <new-json-file>");
+    console.log("The legacy Social Media 360° package is replaced by the three approved Social Media packages.");
     return;
   }
   let apply = false;

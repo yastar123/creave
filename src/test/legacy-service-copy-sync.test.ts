@@ -112,4 +112,47 @@ describe("legacy service copy sync plan", () => {
     expect(plan.changes).toEqual([]);
     expect(plan.pageUpdates).toEqual([]);
   });
+
+  it("replaces the legacy Social Media 360° override with the three approved packages", () => {
+    const services = structuredClone(defaultSiteContent.services);
+    services.find((item) => item.to === "/social-media-management-namibia")!.packages = [
+      {
+        name: "Social Media 360°",
+        price: "Price on request",
+        period: "monthly",
+        description: "Legacy package copy",
+        features: ["Legacy feature"],
+      },
+    ];
+    services.find((item) => item.to === "/web-solutions-namibia")!.packages =
+      structuredClone(defaultWebsitePackages);
+
+    const plan = planLegacyServiceCopySync(services, [
+      {
+        page_id: "social-media-management",
+        sections: getCmsPageDefaultSections("social-media-management"),
+      },
+      {
+        page_id: "web-solutions",
+        sections: getCmsPageDefaultSections("web-solutions"),
+      },
+      { page_id: "about", sections: getCmsPageDefaultSections("about") },
+    ]);
+
+    const social = (plan.collectionItems as typeof services).find(
+      (item) => item.to === "/social-media-management-namibia",
+    )!;
+    expect(social.packages?.map((pkg) => pkg.name)).toEqual([
+      "Silver Foundation",
+      "Gold Growth",
+      "Platinum Transformation",
+    ]);
+    expect(social.packages?.flatMap((pkg) => pkg.features)).not.toContain("Legacy feature");
+    expect(plan.changes).toContainEqual({
+      path: "services[/social-media-management-namibia].packages[Social Media 360°]",
+      before: expect.objectContaining({ price: "Price on request" }),
+      after: null,
+    });
+    expect(plan.warnings).toEqual([]);
+  });
 });
