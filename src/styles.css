@@ -1720,7 +1720,7 @@ img[loading="lazy"] { border-radius: inherit; }
 .service-page-tone[data-tone="light"] > .approach-section .approach-copy > p {
   color: var(--studio-grey);
 }
-.service-page-tone[data-tone="light"] > .sm-packages .sm-package {
+.service-page-tone[data-tone="light"] > .sm-packages .sm-package:not(.is-featured) {
   background: var(--studio-white);
   border-color: var(--studio-line);
   color: var(--studio-ink);
