@@ -1339,9 +1339,9 @@ img[loading="lazy"] { border-radius: inherit; }
 }
 
 /* ===== Bold home (client revision) ===== */
-.desktop-nav { gap: 40px; }
+.desktop-nav { gap: clamp(18px, 2vw, 28px); }
 .studio-nav-button { font-size: 16px; font-weight: 600; }
-.brand-logo { width: 170px; height: 28px; }
+.brand-logo { width: clamp(145px, 11vw, 170px); height: 28px; }
 .hv-dark { background: var(--studio-ink); color: var(--studio-white); }
 .hv-light { background: var(--studio-white); color: var(--studio-ink); }
 .hv-eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .6; margin-bottom: 14px; }
@@ -1420,11 +1420,11 @@ img[loading="lazy"] { border-radius: inherit; }
   min-height: 0;
   margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(240px, .75fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, .7fr);
   align-content: center;
-  align-items: end;
-  column-gap: clamp(32px, 7vw, 112px);
-  row-gap: 18px;
+  align-items: center;
+  column-gap: clamp(48px, 6vw, 96px);
+  row-gap: clamp(12px, 2svh, 20px);
   flex: 1 1 auto;
 }
 .hv-hero-meta,
@@ -1432,19 +1432,20 @@ img[loading="lazy"] { border-radius: inherit; }
 .hv-hero-kicker { margin-top: clamp(12px, 2.4svh, 24px); }
 .hv-hero h1 {
   grid-column: 1;
-  max-width: 11ch;
+  max-width: 12ch;
   margin: 0 -.04em;
-  padding: 0 .04em .14em;
-  font-size: clamp(68px, 8.2vw, 124px);
-  line-height: 1.03;
+  padding: 0 .04em .08em;
+  font-size: clamp(64px, 7.4vw, 112px);
+  line-height: 1.06;
   overflow: visible;
 }
 .hv-hero-blurb {
   grid-column: 2;
   align-self: end;
-  max-width: 34ch;
-  margin: 0 0 .5em;
-  font-size: clamp(16px, 1.35vw, 19px);
+  max-width: 38ch;
+  margin: 0 0 clamp(8px, 2svh, 24px);
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.6;
 }
 .hv-hero-bottom {
   width: min(100%, 1320px);
@@ -1453,17 +1454,34 @@ img[loading="lazy"] { border-radius: inherit; }
   border-top: 1px solid var(--studio-dark-line);
   background: transparent;
 }
+@media (min-width: 761px) and (max-width: 1100px) {
+  .hv-hero-masthead {
+    grid-template-columns: minmax(0, 1.15fr) minmax(230px, .85fr);
+    column-gap: clamp(28px, 4vw, 52px);
+  }
+  .hv-hero h1 {
+    max-width: 10.5ch;
+    font-size: clamp(58px, 7.8vw, 82px);
+  }
+  .hv-hero-blurb {
+    max-width: 32ch;
+    font-size: 16px;
+  }
+  .header-studio-note { margin-left: clamp(24px, 3vw, 40px); }
+  .desktop-nav { gap: clamp(16px, 1.8vw, 24px); }
+}
 @media (max-width: 760px) {
   .hv-hero { padding-top: 96px; }
   .hv-hero-masthead { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
   .hv-hero h1 {
     grid-column: 1;
-    max-width: 11ch;
-    font-size: clamp(48px, 13vw, 62px);
-    line-height: 1.04;
+    max-width: 12ch;
+    font-size: clamp(46px, 13vw, 60px);
+    line-height: 1.07;
     margin-top: 2px;
+    padding-bottom: .06em;
   }
-  .hv-hero-blurb { grid-column: 1; margin: 4px 0 0; max-width: 39ch; font-size: 15px; }
+  .hv-hero-blurb { grid-column: 1; margin: 4px 0 0; max-width: 42ch; font-size: 15px; line-height: 1.5; }
   .hv-hero-bottom { padding-block: 16px; }
 }
 @media (max-height: 700px) {
