@@ -14,7 +14,7 @@ import { useSiteContent } from '@/lib/site-content-context';
 import { resolveSocialProfiles } from '@/lib/social-profile-links';
 import { SiteMedia } from '@/components/site-media';
 import { services as defaultServices } from '@/lib/studio-content';
-import { HIDDEN_ROUTE_LINKS_ENABLED } from '@/lib/home-sections';
+import { HIDDEN_ROUTE_LINKS_ENABLED, SERVICE_MENU_EXTRA_LINK_ENABLED } from '@/lib/home-sections';
 
 export const whatsapp = 'https://wa.me/264815781719?text=Hi%20CREVORA%2C%20I%27d%20love%20to%20talk%20about%20my%20brand.';
 const nav = [
@@ -313,7 +313,6 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
                     </Link>
                   </Button>
                   <div className="services-menu" role="group" aria-label="Service pages">
-                    <span className="services-menu-label">{cmsGlobals.navbar['servicesMenuLabel'] || 'Our capabilities'}</span>
                     <ul className="services-menu-list">
                       {serviceMenu.map((entry) => (
                         <li key={entry.to}>
@@ -328,9 +327,11 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
                         </li>
                       ))}
                     </ul>
-                    <Link className="services-menu-all" to="/services" onClick={() => setServicesOpen(false)}>
-                      {cmsGlobals.navbar['servicesMenuAllLabel'] || 'Explore all services'} <ArrowUpRight size={14} />
-                    </Link>
+                    {SERVICE_MENU_EXTRA_LINK_ENABLED && (
+                      <Link className="services-menu-all" to="/services" onClick={() => setServicesOpen(false)}>
+                        {cmsGlobals.navbar['servicesMenuAllLabel'] || 'Explore all services'} <ArrowUpRight size={14} />
+                      </Link>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -377,15 +378,14 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
                 </a>
               ))}
             </nav>
-            <div className="menu-services">
-              <span className="menu-services-label">{cmsGlobals.navbar['mobileServicesLabel'] || 'Capabilities'}</span>
+            <nav className="menu-services" aria-label="Service pages">
               {serviceMenu.map((entry) => (
                 <Link key={entry.to} to={entry.to} onClick={() => setOpen(false)}>
                   {entry.title}
                   <ArrowUpRight size={16} />
                 </Link>
               ))}
-            </div>
+            </nav>
             <div className="menu-bottom">
               <span>
                 {cmsGlobals.navbar['menuDescription'] || 'Social-first creative agency.'}

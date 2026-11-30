@@ -76,6 +76,7 @@ describe("public navigation and contact form", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Open menu" }));
     const menu = screen.getByRole("dialog", { name: "Navigation menu" });
+    expect(within(within(menu).getByRole("navigation", { name: "Service pages" })).getAllByRole("link")).toHaveLength(4);
     expect(
       within(menu).getByRole("link", { name: /Social Media Marketing & Branding/ }),
     ).toHaveAttribute("href", "/social-media-management-namibia");
@@ -129,6 +130,9 @@ describe("public navigation and contact form", () => {
     fireEvent.mouseEnter(servicesMenu!);
 
     const group = screen.getByRole("group", { name: "Service pages" });
+    expect(within(group).getAllByRole("link")).toHaveLength(4);
+    expect(within(group).queryByText("Our capabilities")).not.toBeInTheDocument();
+    expect(within(group).queryByText("Explore all services")).not.toBeInTheDocument();
     expect(within(group).getByRole("link", { name: /Social Media Marketing & Branding/ })).toHaveAttribute(
       "href",
       "/social-media-management-namibia",
