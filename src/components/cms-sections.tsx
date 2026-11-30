@@ -2,7 +2,10 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { ArrowUpRight } from "lucide-react";
 
 import { usePublicCmsPage } from "@/lib/cms-client";
-import { cmsPageDefaultSections } from "@/lib/cms-page-defaults";
+import {
+  getCmsPageDefaultSections,
+  mergeCmsPageSections,
+} from "@/lib/cms-page-defaults";
 import type { CmsSection } from "@/lib/cms-shared";
 import { CMS_PREVIEW_READY, isCmsPreviewFrame, isCmsPreviewUpdate } from "@/lib/cms-preview";
 import { SiteMedia } from "@/components/site-media";
@@ -24,16 +27,11 @@ export function CmsPageContent({ pageId, children }: { pageId: string; children:
   const query = usePublicCmsPage(pageId);
   const [previewSections, setPreviewSections] = useState<CmsSection[] | null>(null);
   const previewFrame = isCmsPreviewFrame();
-  const defaults = cmsPageDefaultSections[pageId] ?? [];
+  const defaults = getCmsPageDefaultSections(pageId);
   const source = (previewSections ?? query.data?.sections ?? defaults).filter(
     (section) => !(pageId === "about" && section.id === "gallery"),
   );
-  const sections = defaults.length
-    ? defaults.map((section) => {
-      const content = source.find((item) => item.id === section.id);
-      return { ...section, fields: { ...section.fields, ...(content?.fields ?? {}) } };
-    })
-    : source;
+  const sections = mergeCmsPageSections(pageId, source);
 
   useEffect(() => {
     if (!previewFrame) return;
@@ -86,7 +84,55 @@ export function CmsPageBlock({ sectionId, children }: { sectionId: string; child
   const { sections, loaded } = useContext(CmsPageContext);
   const section = sections.find((item) => item.id === sectionId);
   if (!section) return loaded ? null : children;
-  return section.enabled ? children : null;
+  return section.enabled !== false ? children : null;
+}
+
+const serviceSectionIds = new Set([
+  "hero",
+  "visual",
+  "intro",
+  "coverage",
+  "packages",
+  "benefits",
+  "audience",
+  "faq",
+  "approach",
+]);
+
+export function CmsServicePageBlock({
+  sectionId,
+  children,
+  fallbackHeading,
+}: {
+  sectionId: string;
+  children: ReactNode;
+  fallbackHeading?: ReactNode;
+}) {
+  const { sections, loaded } = useContext(CmsPageContext);
+  const section = sections.find((item) => item.id === sectionId);
+  if (!section) {
+    if (!loaded) return children;
+    return sectionId === "hero" && fallbackHeading
+      ? <h1 className="visually-hidden">{fallbackHeading}</h1>
+      : null;
+  }
+  if (section.enabled === false) {
+    return sectionId === "hero" && fallbackHeading
+      ? <h1 className="visually-hidden">{fallbackHeading}</h1>
+      : null;
+  }
+
+  const visibleServiceSections = sections.filter(
+    (item) => serviceSectionIds.has(item.id) && item.enabled !== false,
+  );
+  const toneIndex = visibleServiceSections.findIndex((item) => item.id === sectionId);
+  const tone = toneIndex >= 0 && toneIndex % 2 === 0 ? "dark" : "light";
+
+  return (
+    <div className="service-page-tone" data-tone={tone} data-section-id={sectionId}>
+      {children}
+    </div>
+  );
 }
 
 function lines(value: string | undefined) {
@@ -199,7 +245,7 @@ export function CmsSectionPreview({ section }: { section: CmsSection }) {
 export function CmsPageSections({ pageId }: { pageId: string }) {
   const { pageId: currentPageId, sections } = useContext(CmsPageContext);
   if (!pageId || currentPageId !== pageId || !sections.length) return null;
-  const defaults = cmsPageDefaultSections[pageId] ?? [];
+  const defaults = getCmsPageDefaultSections(pageId);
   if (defaults.length) return null;
   const seededIds = new Set(defaults.map((section) => section.id));
   const additional = sections.filter((section) => !seededIds.has(section.id));

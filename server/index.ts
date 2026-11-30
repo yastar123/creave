@@ -11,7 +11,13 @@ import * as z from "zod";
 import type { ViteDevServer } from "vite";
 import type { RenderedPage } from "../src/entry-server";
 import type { SiteContent } from "../src/lib/site-content-shared";
-import { initializeCmsPages, initializeSiteContent, loadSiteContent, registerCmsRoutes } from "./cms";
+import {
+  initializeCmsPages,
+  initializeSiteContent,
+  loadCmsPageSections,
+  loadSiteContent,
+  registerCmsRoutes,
+} from "./cms";
 import { registerAuthRoutes } from "./auth";
 import { registerCmsMediaRoutes } from "./media";
 
@@ -30,7 +36,11 @@ const httpServer = createHttpServer(app);
 let viteServerForShutdown: ViteDevServer | undefined;
 type PageRenderer = {
   defaultSiteContent: SiteContent;
-  renderPage: (url: string, content: SiteContent) => Promise<RenderedPage>;
+  renderPage: (
+    url: string,
+    content: SiteContent,
+    cmsPageSections: RenderedPage["cmsPageSections"],
+  ) => Promise<RenderedPage>;
 };
 let productionRenderer: Promise<PageRenderer> | undefined;
 
@@ -204,8 +214,23 @@ async function viteCleanup() {
 }
 
 async function renderReactPage(url: string): Promise<RenderedPage> {
-  const [renderer, content] = await Promise.all([loadPageRenderer(), loadSiteContent(pool, true)]);
-  return renderer.renderPage(url, content);
+  const cmsPageIdByRoute: Record<string, string> = {
+    "/social-media-management-namibia": "social-media-management",
+    "/brand-identity-namibia": "brand-identity",
+    "/creative-visuals-motion-namibia": "creative-visuals",
+    "/web-solutions-namibia": "web-solutions",
+  };
+  const pathname = new URL(url, "http://localhost").pathname;
+  const pageId = cmsPageIdByRoute[pathname];
+  const cmsPageSectionsPromise = pageId
+    ? loadCmsPageSections(pool, pageId).then((sections) => ({ [pageId]: sections }))
+    : Promise.resolve({});
+  const [renderer, content, cmsPageSections] = await Promise.all([
+    loadPageRenderer(),
+    loadSiteContent(pool, true),
+    cmsPageSectionsPromise,
+  ]);
+  return renderer.renderPage(url, content, cmsPageSections);
 }
 
 async function loadPageRenderer(): Promise<PageRenderer> {
@@ -252,11 +277,22 @@ function injectRenderedPage(template: string, page: RenderedPage): string {
     return escapes[character] ?? character;
   });
   const contentBootstrap = `<script id="crevora-site-content" type="application/json">${serializedContent}</script>`;
+  const serializedCmsPageSections = JSON.stringify(page.cmsPageSections).replace(/[<>&\u2028\u2029]/g, (character) => {
+    const escapes: Record<string, string> = {
+      "<": "\\u003c",
+      ">": "\\u003e",
+      "&": "\\u0026",
+      "\u2028": "\\u2028",
+      "\u2029": "\\u2029",
+    };
+    return escapes[character] ?? character;
+  });
+  const cmsPageSectionsBootstrap = `<script id="crevora-cms-page-sections" type="application/json">${serializedCmsPageSections}</script>`;
 
   return pageHtml
     .replace(/<title>[\s\S]*?<\/title>/i, titleMarkup || "<title>CREVORA — Creative with purpose</title>")
     .replace("</head>", `${metaMarkup}${scriptsMarkup}</head>`)
-    .replace(/<\/body>/i, `${contentBootstrap}</body>`);
+    .replace(/<\/body>/i, `${contentBootstrap}${cmsPageSectionsBootstrap}</body>`);
 }
 
 function escapeHtml(value: string): string {

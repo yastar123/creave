@@ -1677,6 +1677,88 @@ img[loading="lazy"] { border-radius: inherit; }
   border-color: var(--studio-paper);
 }
 
+.service-page-tone { display: contents; }
+.service-page-tone[data-tone="dark"] > :is(.inner-hero, .sv-section, .sm-intro, .sm-packages, .sm-faq, .approach-section) {
+  background: var(--studio-ink);
+  border-color: var(--studio-dark-line);
+  color: var(--studio-white);
+}
+.service-page-tone[data-tone="light"] > :is(.inner-hero, .sv-section, .sm-intro, .sm-packages, .sm-faq, .approach-section) {
+  background: var(--studio-paper);
+  border-color: var(--studio-line);
+  color: var(--studio-ink);
+}
+.service-page-tone[data-tone="dark"] > .inner-hero .eyebrow,
+.service-page-tone[data-tone="dark"] > .inner-hero p,
+.service-page-tone[data-tone="dark"] > .sm-intro .eyebrow,
+.service-page-tone[data-tone="dark"] > .sm-intro-grid p:not(:first-child),
+.service-page-tone[data-tone="dark"] > .sm-packages .section-heading p,
+.service-page-tone[data-tone="dark"] > .sm-faq .eyebrow,
+.service-page-tone[data-tone="dark"] > .sm-faq-cta p,
+.service-page-tone[data-tone="dark"] > .approach-section .approach-copy .eyebrow,
+.service-page-tone[data-tone="dark"] > .approach-section .approach-copy > p {
+  color: var(--studio-muted);
+}
+.service-page-tone[data-tone="dark"] > .inner-hero h1 span,
+.service-page-tone[data-tone="dark"] > .sm-intro-grid p:first-child {
+  color: var(--studio-white);
+}
+.service-page-tone[data-tone="dark"] > .inner-hero .studio-button,
+.service-page-tone[data-tone="dark"] > .sm-faq .studio-button,
+.service-page-tone[data-tone="dark"] > .approach-section .studio-button {
+  background: var(--studio-white);
+  border-color: var(--studio-white);
+  color: var(--studio-ink);
+}
+.service-page-tone[data-tone="light"] > .inner-hero .eyebrow,
+.service-page-tone[data-tone="light"] > .inner-hero p,
+.service-page-tone[data-tone="light"] > .sm-intro-grid p,
+.service-page-tone[data-tone="light"] > .sm-packages .section-heading p,
+.service-page-tone[data-tone="light"] > .sm-faq .eyebrow,
+.service-page-tone[data-tone="light"] > .sm-faq-cta p,
+.service-page-tone[data-tone="light"] > .approach-section .approach-copy .eyebrow,
+.service-page-tone[data-tone="light"] > .approach-section .approach-copy > p {
+  color: var(--studio-grey);
+}
+.service-page-tone[data-tone="light"] > .sm-packages .sm-package {
+  background: var(--studio-white);
+  border-color: var(--studio-line);
+  color: var(--studio-ink);
+}
+.service-page-tone[data-tone="dark"] > .sm-packages .sm-package {
+  background: var(--studio-ink);
+  border-color: var(--studio-dark-line);
+  color: var(--studio-white);
+}
+.service-page-tone[data-tone="dark"] > .sm-packages .sm-package-body li,
+.service-page-tone[data-tone="dark"] > .sm-faq .sm-faq-question,
+.service-page-tone[data-tone="dark"] > .approach-section .approach-pillars strong {
+  color: var(--studio-white);
+}
+.service-page-tone[data-tone="dark"] > .sm-packages .sm-package-body li::before {
+  background: var(--studio-muted);
+}
+.service-page-tone[data-tone="dark"] > .sm-faq .sm-faq-item,
+.service-page-tone[data-tone="dark"] > .approach-section .approach-pillars > div {
+  border-color: var(--studio-dark-line);
+}
+.service-page-tone[data-tone="light"] > .approach-section .studio-button {
+  background: var(--studio-ink);
+  border-color: var(--studio-ink);
+  color: var(--studio-white);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .sv-art-identity,
 .sv-art-motion {
   --sv-primary: #5346e8;

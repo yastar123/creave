@@ -3,7 +3,7 @@ import { ServiceVisual } from '@/components/service-visual';
 import { ArrowUpRight } from 'lucide-react';
 import { StudioShell, useConfiguredWhatsapp } from '@/components/studio-shell';
 import { Button } from '@/components/ui/button';
-import { CmsPageBlock, CmsText } from '@/components/cms-sections';
+import { CmsServicePageBlock, CmsText } from '@/components/cms-sections';
 import { pageHead } from '@/lib/studio-utils';
 
 const covers = [
@@ -40,7 +40,7 @@ export const Route = createFileRoute('/brand-identity-namibia')({
 });
 
 function List({ sectionId, eyebrow, title, intro, items, outro }: { sectionId: string; eyebrow: string; title: React.ReactNode; intro?: string[]; items: string[]; outro?: string }) {
-  return <CmsPageBlock sectionId={sectionId}><section className={`sm-packages service-${sectionId} section-pad`}>
+  return <CmsServicePageBlock sectionId={sectionId}><section className={`sm-packages service-${sectionId} section-pad`}>
     <div className="section-heading reveal">
       <span className="eyebrow"><CmsText sectionId={sectionId} field="eyebrow">{eyebrow}</CmsText></span>
       <h2>{title}</h2>
@@ -54,23 +54,23 @@ function List({ sectionId, eyebrow, title, intro, items, outro }: { sectionId: s
       </article>
     </div>
     {outro && <div className="sm-faq-cta reveal"><p><CmsText sectionId={sectionId} field="outro">{outro}</CmsText></p></div>}
-  </section></CmsPageBlock>;
+  </section></CmsServicePageBlock>;
 }
 
 function BrandIdentity() {
   const whatsappUrl = useConfiguredWhatsapp();
   return <StudioShell darkHeader>
-    <CmsPageBlock sectionId="hero"><section className="inner-hero">
+    <CmsServicePageBlock sectionId="hero" fallbackHeading={<><CmsText sectionId="hero" field="headingStart">Brand identity &</CmsText>{" "}<CmsText sectionId="hero" field="headingAccent">visual systems</CmsText>{" "}<CmsText sectionId="hero" field="headingEnd">for business.</CmsText></>}><section className="inner-hero">
       <span className="eyebrow"><CmsText sectionId="hero" field="eyebrow">BRAND IDENTITY & VISUAL SYSTEMS IN NAMIBIA</CmsText></span>
       <h1><CmsText sectionId="hero" field="headingStart">Brand identity &</CmsText><br /><span><CmsText sectionId="hero" field="headingAccent">visual systems</CmsText></span> <CmsText sectionId="hero" field="headingEnd">for business.</CmsText></h1>
       <p><CmsText sectionId="hero" field="body">Crevora helps businesses in Namibia build clear, consistent, and scalable brand identity systems that support long-term growth.</CmsText></p>
       <div className="hero-actions">
         <Button variant="studio" asChild><a href={whatsappUrl} target="_blank" rel="noreferrer"><CmsText sectionId="hero" field="buttonLabel">Request a private discussion</CmsText> <ArrowUpRight /></a></Button>
       </div>
-    </section></CmsPageBlock>
+    </section></CmsServicePageBlock>
 
-    <CmsPageBlock sectionId="visual"><ServiceVisual kind="identity" /></CmsPageBlock>
-    <CmsPageBlock sectionId="intro"><section className="sm-intro section-pad">
+    <CmsServicePageBlock sectionId="visual"><ServiceVisual kind="identity" /></CmsServicePageBlock>
+    <CmsServicePageBlock sectionId="intro"><section className="sm-intro section-pad">
       <div className="sm-intro-grid">
         <span className="eyebrow"><CmsText sectionId="intro" field="eyebrow">CREVORA — STRATEGIC CREATIVE AGENCY</CmsText></span>
         <div>
@@ -78,7 +78,7 @@ function BrandIdentity() {
           <p><CmsText sectionId="intro" field="paragraph2">It is a strategic foundation that shapes how your business is perceived, trusted, and remembered across every touchpoint.</CmsText></p>
         </div>
       </div>
-    </section></CmsPageBlock>
+    </section></CmsServicePageBlock>
 
     <List sectionId="coverage" eyebrow="WHAT THIS SERVICE COVERS" title={<><CmsText sectionId="coverage" field="headingStart">Built around</CmsText><br />your <span><CmsText sectionId="coverage" field="headingAccent">goals.</CmsText></span></>} intro={['Every brand identity project is built around your business goals, market position, and growth stage.', 'This is not a one-size-fits-all solution.']} items={covers} outro="Every element is crafted to support how your brand operates and grows." />
 
@@ -86,11 +86,11 @@ function BrandIdentity() {
 
     <List sectionId="audience" eyebrow="WHO THIS IS FOR" title={<>This service<br />is <span><CmsText sectionId="audience" field="headingAccent">ideal</CmsText></span> for:</>} items={audience} outro="If your brand feels unclear, inconsistent, or easily forgotten, a brand identity system creates the structure you need." />
 
-    <CmsPageBlock sectionId="approach"><section className="sm-faq section-pad">
+    <CmsServicePageBlock sectionId="approach"><section className="sm-faq section-pad">
       <div className="sm-faq-cta reveal">
         <p><CmsText sectionId="approach" field="body">Ready to build a brand that lasts?</CmsText></p>
         <Button variant="studio" asChild><a href={whatsappUrl} target="_blank" rel="noreferrer"><CmsText sectionId="approach" field="buttonLabel">Chat via WhatsApp</CmsText> <ArrowUpRight /></a></Button>
       </div>
-    </section></CmsPageBlock>
+    </section></CmsServicePageBlock>
   </StudioShell>;
 }

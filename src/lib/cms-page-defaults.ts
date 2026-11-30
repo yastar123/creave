@@ -228,3 +228,26 @@ export function getCmsPageDefaultSections(pageId: string): CmsSection[] {
     fields: { ...item.fields },
   }));
 }
+
+type SavedCmsSection = Omit<CmsSection, "enabled"> & { enabled?: boolean };
+
+export function mergeCmsPageSections(pageId: string, savedSections: SavedCmsSection[]): CmsSection[] {
+  const defaults = getCmsPageDefaultSections(pageId);
+  const savedById = new Map(savedSections.map((item) => [item.id, item]));
+  const defaultIds = new Set(defaults.map((item) => item.id));
+
+  return [
+    ...defaults.map((defaultSection) => {
+      const saved = savedById.get(defaultSection.id);
+      return {
+        ...defaultSection,
+        ...saved,
+        enabled: saved?.enabled ?? defaultSection.enabled,
+        fields: { ...defaultSection.fields, ...(saved?.fields ?? {}) },
+      };
+    }),
+    ...savedSections
+      .filter((item) => !defaultIds.has(item.id))
+      .map((item) => ({ ...item, enabled: item.enabled !== false, fields: { ...item.fields } })),
+  ];
+}

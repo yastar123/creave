@@ -38,7 +38,7 @@ import {
   useUpdateCmsPage,
 } from "@/lib/cms-client";
 import { cmsPages, cmsSectionTypes } from "@/lib/cms-shared";
-import { getCmsPageDefaultSections } from "@/lib/cms-page-defaults";
+import { mergeCmsPageSections } from "@/lib/cms-page-defaults";
 import type { CmsSection, CmsSectionType } from "@/lib/cms-shared";
 import { CMS_PREVIEW_MESSAGE, CMS_PREVIEW_PARAM, CMS_PREVIEW_READY } from "@/lib/cms-preview";
 import { isCmsMediaOverridesJson, parseCmsMediaOverrides, validateCmsMediaOverrides, type CmsMediaOverride } from "@/lib/cms-media-overrides";
@@ -463,23 +463,6 @@ function validateGlobalContent(key: GlobalKey, content: Record<string, string>) 
 const cloneSections = (sections: CmsSection[]) =>
   sections.map((section) => ({ ...section, fields: { ...section.fields } }));
 
-function mergePageSections(pageId: string, savedSections: CmsSection[]) {
-  const defaults = getCmsPageDefaultSections(pageId);
-  if (!defaults.length) return cloneSections(savedSections);
-
-  const savedById = new Map(savedSections.map((section) => [section.id, section]));
-  const defaultIds = new Set(defaults.map((section) => section.id));
-  return [
-    ...defaults.map((defaultSection) => {
-      const saved = savedById.get(defaultSection.id);
-      return saved
-        ? { ...defaultSection, ...saved, fields: { ...defaultSection.fields, ...saved.fields } }
-        : defaultSection;
-    }),
-    ...savedSections.filter((section) => !defaultIds.has(section.id)),
-  ];
-}
-
 const serialize = (value: unknown) => JSON.stringify(value);
 
 const slugify = (value: string) =>
@@ -721,6 +704,11 @@ export function CmsDashboard({ onLogout }: { onLogout: () => void }) {
   const currentPage = selection.kind === "page"
     ? pageRecords.find((page) => page.id === selection.id)
     : undefined;
+  const isBuiltInServicePage = Boolean(
+    currentPage
+    && !currentPage.isCustom
+    && ["social-media-management", "brand-identity", "creative-visuals", "web-solutions"].includes(currentPage.id),
+  );
   const pageMeta = selection.kind === "page"
     ? currentPage
     : undefined;
@@ -810,7 +798,7 @@ export function CmsDashboard({ onLogout }: { onLogout: () => void }) {
       : "");
     if (initializedPage.current === selection.id) return;
     initializedPage.current = selection.id;
-    const nextSections = mergePageSections(selection.id, currentPage.sections ?? []);
+    const nextSections = mergeCmsPageSections(selection.id, currentPage.sections ?? []);
     setSections(nextSections);
     pageSaved.current[selection.id] = serialize(nextSections);
     setActiveSectionId(nextSections[0]?.id ?? null);
@@ -1438,23 +1426,29 @@ export function CmsDashboard({ onLogout }: { onLogout: () => void }) {
                                 {currentPage?.isCustom && <div className="ca-order-grip" aria-label={`Section ${index + 1}`}><GripVertical size={16} /><span>{String(index + 1).padStart(2, "0")}</span></div>}
                                 <button className="ca-section-toggle" onClick={() => setActiveSectionId(expanded ? null : section.id)} type="button" aria-expanded={expanded}>
                                   <div className="ca-section-title-wrap">
-                                    <strong>{section.title || sectionLabels[section.type]}</strong>
+                                    <div className="ca-section-heading-line">
+                                      <strong>{section.title || sectionLabels[section.type]}</strong>
+                                      {!section.enabled && <span className="ca-section-hidden-badge">Hidden</span>}
+                                    </div>
                                     <span>{sectionLabels[section.type]} <i>·</i> {Object.keys(section.fields).length} {Object.keys(section.fields).length === 1 ? "field" : "fields"}</span>
                                   </div>
                                   <ChevronDown size={17} className="ca-chevron" />
                                 </button>
-                                {currentPage?.isCustom && <div className="ca-section-actions">
-                                  <button className="ca-icon-button" disabled={index === 0} onClick={() => moveSection(index, -1)} title="Move section up" type="button"><ArrowUp size={15} /></button>
-                                  <button className="ca-icon-button" disabled={index === sections.length - 1} onClick={() => moveSection(index, 1)} title="Move section down" type="button"><ArrowDown size={15} /></button>
+                                {(currentPage?.isCustom || isBuiltInServicePage) && <div className="ca-section-actions">
+                                  {currentPage?.isCustom && <>
+                                    <button className="ca-icon-button" disabled={index === 0} onClick={() => moveSection(index, -1)} title="Move section up" type="button"><ArrowUp size={15} /></button>
+                                    <button className="ca-icon-button" disabled={index === sections.length - 1} onClick={() => moveSection(index, 1)} title="Move section down" type="button"><ArrowDown size={15} /></button>
+                                  </>}
+                                  {isBuiltInServicePage && <span className="ca-section-visibility-label">Show on page</span>}
                                   <button
                                     className={`ca-switch ${section.enabled ? "is-on" : ""}`}
-                                    aria-label={section.enabled ? "Disable section" : "Enable section"}
+                                    aria-label={isBuiltInServicePage ? `Show on page: ${section.title}` : section.enabled ? "Disable section" : "Enable section"}
                                     aria-pressed={section.enabled}
                                     onClick={() => updateSection(section.id, (item) => ({ ...item, enabled: !item.enabled }))}
-                                    title={section.enabled ? "Section is enabled" : "Section is disabled"}
+                                    title={section.enabled ? "Section is shown on page" : "Section is hidden from page"}
                                     type="button"
                                   ><span /></button>
-                                  <button className="ca-icon-button ca-delete-button" onClick={() => deleteSection(section.id)} title="Delete section" type="button"><Trash2 size={15} /></button>
+                                  {currentPage?.isCustom && <button className="ca-icon-button ca-delete-button" onClick={() => deleteSection(section.id)} title="Delete section" type="button"><Trash2 size={15} /></button>}
                                 </div>}
                               </div>
                               {expanded && (

@@ -11,7 +11,10 @@ import {
   type CmsGlobalKey,
   type CmsSection,
 } from "../src/lib/cms-shared";
-import { getCmsPageDefaultSections } from "../src/lib/cms-page-defaults";
+import {
+  getCmsPageDefaultSections,
+  mergeCmsPageSections,
+} from "../src/lib/cms-page-defaults";
 import {
   collectionItemIdentity,
   siteContentCollectionKeys,
@@ -26,7 +29,7 @@ export const cmsSectionSchema = z.object({
   id: z.string().trim().min(1).max(80).regex(/^[a-zA-Z0-9_-]+$/),
   type: z.enum(cmsSectionTypes),
   title: z.string().trim().min(1).max(160),
-  enabled: z.boolean(),
+  enabled: z.boolean().default(true),
   fields: z.record(z.string().max(80), z.string().max(8000)).default({}),
 });
 
@@ -146,6 +149,14 @@ export async function initializeCmsPages(pool: Pool) {
   }
 }
 
+export async function loadCmsPageSections(pool: Pool, pageId: string): Promise<CmsSection[]> {
+  const result = await pool.query<{ sections: CmsSection[] }>(
+    "SELECT sections FROM public.cms_pages WHERE page_id = $1",
+    [pageId],
+  );
+  return mergeCmsPageSections(pageId, result.rows[0]?.sections ?? []);
+}
+
 export async function loadSiteContent(pool: Pool, publicOnly = false): Promise<SiteContent> {
   const result = await pool.query<{ collection_key: string; items: unknown }>(
     "SELECT collection_key, items FROM public.cms_content_collections",
@@ -214,7 +225,10 @@ export function registerCmsRoutes(app: Express, pool: Pool) {
         }
       : { ...fallback!, isCustom: false };
     response.setHeader("Cache-Control", "no-store");
-    response.json({ page, sections: stored?.sections ?? [] });
+    response.json({
+      page,
+      sections: mergeCmsPageSections(page.id, stored?.sections ?? []),
+    });
   });
 
   app.get("/api/cms/public-globals", async (_request, response) => {
@@ -373,19 +387,11 @@ export function registerCmsRoutes(app: Express, pool: Pool) {
       pages: [
         ...cmsPages.map((page) => {
           const row = saved.get(page.id);
-          const defaults = getCmsPageDefaultSections(page.id);
           const storedSections = row?.sections ?? [];
           return {
             ...page,
             isCustom: false,
-            sections: defaults.map((section) => {
-              const stored = storedSections.find((item) => item.id === section.id);
-              return {
-                ...section,
-                ...stored,
-                fields: { ...section.fields, ...(stored?.fields ?? {}) },
-              };
-            }),
+            sections: mergeCmsPageSections(page.id, storedSections),
             updatedAt: row?.updated_at ?? null,
           };
         }),

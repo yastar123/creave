@@ -12,6 +12,14 @@ describe("CMS live preview messages", () => {
     })).toBe(true);
   });
 
+  it("accepts disabled sections so live previews can reflect hidden content", () => {
+    expect(isCmsPreviewUpdate({
+      type: CMS_PREVIEW_MESSAGE,
+      pageId: "brand-identity",
+      sections: [{ id: "intro", type: "text", title: "Introduction", enabled: false, fields: {} }],
+    })).toBe(true);
+  });
+
   it("rejects unknown message types and malformed sections", () => {
     expect(isCmsPreviewUpdate({ type: "other", pageId: "home" })).toBe(false);
     expect(isCmsPreviewUpdate({

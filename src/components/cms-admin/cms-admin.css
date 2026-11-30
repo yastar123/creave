@@ -123,12 +123,16 @@
 .ca-order-grip span { font: 9px ui-monospace, SFMono-Regular, monospace; }
 .ca-section-toggle { display: flex; align-items: center; flex: 1; justify-content: space-between; min-width: 0; padding: 11px 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
 .ca-section-title-wrap { display: grid; gap: 5px; min-width: 0; }
+.ca-section-heading-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.ca-section-hidden-badge { padding: 2px 6px; border: 1px solid #d6d7d1; border-radius: 999px; color: #70756d; font: 8px ui-monospace, SFMono-Regular, monospace; line-height: 1.2; text-transform: uppercase; }
 .ca-section-title-wrap strong { font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
 .ca-section-title-wrap span { color: #81867e; font-size: 10px; }
+.ca-section-title-wrap .ca-section-hidden-badge { border-color: #d6d7d1; color: #70756d; font-size: 8px; }
 .ca-section-title-wrap i { margin: 0 4px; color: #c2c4bf; font-style: normal; }
 .ca-chevron { flex: 0 0 auto; margin: 0 7px 0 14px; color: #858a82; transition: transform .18s ease; }
 .is-expanded .ca-chevron { transform: rotate(180deg); }
 .ca-section-actions { display: flex; align-items: center; gap: 2px; }
+.ca-section-visibility-label { color: #777d74; font-size: 9px; white-space: nowrap; }
 .ca-icon-button { display: grid; flex: 0 0 29px; width: 29px; height: 29px; place-items: center; border: 0; background: transparent; color: #70766e !important; cursor: pointer; transition: color .15s ease, background .15s ease; }
 .ca-icon-button:hover:not(:disabled) { background: #f0f0eb; color: #1a1c1a !important; }
 .ca-icon-button:disabled { opacity: .35; cursor: default; }

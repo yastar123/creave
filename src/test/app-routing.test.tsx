@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
 import { renderPage } from "@/entry-server";
+import { getCmsPageDefaultSections } from "@/lib/cms-page-defaults";
 import { defaultSiteContent } from "@/lib/studio-content";
 
 // Match routes without running loaders or rendering: loaders may need a server or
@@ -79,6 +80,24 @@ describe("App routing", () => {
     expect(motionPage.markup).toContain("16:9");
     expect(brandPage.markup).toContain('class="sv-section sv-identity" aria-hidden="true"');
     expect(motionPage.markup).toContain('class="sv-section sv-motion" aria-hidden="true"');
+  });
+
+  it("SSR omits disabled service sections and keeps one accessible h1 when only intro is enabled", async () => {
+    const sections = getCmsPageDefaultSections("brand-identity")
+      .map((section) => ({ ...section, enabled: section.id === "intro" }));
+    const page = await renderPage("/brand-identity-namibia", defaultSiteContent, {
+      "brand-identity": sections,
+    });
+
+    expect(page.markup).not.toContain('class="inner-hero"');
+    expect(page.markup).not.toContain("sv-identity");
+    expect(page.markup).toContain('data-section-id="intro"');
+    expect(page.markup).not.toContain('data-section-id="approach"');
+    expect(page.markup).toContain('class="visually-hidden"');
+    expect(page.markup.match(/<h1\b/g)).toHaveLength(1);
+    expect(page.markup).toContain("Brand identity &amp;");
+    expect(page.markup).toContain("visual systems");
+    expect(page.markup).toContain("for business.");
   });
 
   it("omits the About portfolio gallery and footer logo", async () => {

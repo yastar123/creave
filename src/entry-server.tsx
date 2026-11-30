@@ -4,6 +4,7 @@ import { RouterProvider } from "@tanstack/react-router";
 
 import { getRouter } from "./router";
 import { defaultSiteContent } from "./lib/studio-content";
+import type { CmsSection } from "./lib/cms-shared";
 import type { SiteContent } from "./lib/site-content-shared";
 
 export { defaultSiteContent };
@@ -23,14 +24,19 @@ type RouteScriptEntry = {
 export type RenderedPage = {
   markup: string;
   siteContent: SiteContent;
+  cmsPageSections: Record<string, CmsSection[]>;
   head: {
     meta: RouteMetaEntry[];
     scripts: RouteScriptEntry[];
   };
 };
 
-export async function renderPage(url: string, siteContent: SiteContent): Promise<RenderedPage> {
-  const router = getRouter(siteContent, url);
+export async function renderPage(
+  url: string,
+  siteContent: SiteContent,
+  cmsPageSections: Record<string, CmsSection[]> = {},
+): Promise<RenderedPage> {
+  const router = getRouter(siteContent, url, cmsPageSections);
   await router.load();
 
   const currentMatch = router.state.matches.at(-1);
@@ -49,6 +55,7 @@ export async function renderPage(url: string, siteContent: SiteContent): Promise
   return {
     markup: renderToString(createElement(RouterProvider, { router })),
     siteContent,
+    cmsPageSections,
     head: {
       meta: routeHead?.meta ?? [],
       scripts: routeHead?.scripts ?? [],

@@ -444,6 +444,8 @@ Perilaku:
   - cta
   - contact
 - Section dapat diedit, diaktifkan, dinonaktifkan, dan diurutkan sesuai implementasi editor.
+- Kontrol "Show on page" tersedia untuk section built-in pada empat halaman layanan dan untuk section custom page; section built-in lain belum memiliki kontrol visibilitas khusus.
+- Section tersimpan lama tanpa field `enabled` diperlakukan aktif. Section nonaktif tidak dirender pada halaman publik atau SSR; jika hero layanan nonaktif, heading H1 tetap tersedia secara visually hidden.
 - Field dapat mencakup text, image, video, JSON media override, dan lists.
 - Built-in page memiliki default sections yang digabung dengan stored sections.
 - Admin dapat membuat dan menghapus custom page.

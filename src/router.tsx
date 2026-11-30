@@ -1,10 +1,23 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { cmsPages, type CmsSection } from "./lib/cms-shared";
 import type { SiteContent } from "./lib/site-content-shared";
 
-export const getRouter = (siteContent: SiteContent, initialUrl?: string) => {
+export const getRouter = (
+  siteContent: SiteContent,
+  initialUrl?: string,
+  cmsPageSections: Record<string, CmsSection[]> = {},
+) => {
   const queryClient = new QueryClient();
+  for (const [pageId, sections] of Object.entries(cmsPageSections)) {
+    const page = cmsPages.find((item) => item.id === pageId);
+    if (!page) continue;
+    queryClient.setQueryData(["cms", "public", pageId], {
+      page: { ...page, isCustom: false },
+      sections,
+    });
+  }
   const history = initialUrl
     ? createMemoryHistory({ initialEntries: [initialUrl] })
     : undefined;

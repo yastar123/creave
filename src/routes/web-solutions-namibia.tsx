@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ArrowUpRight, Plus, Minus } from 'lucide-react';
 import { StudioShell, useConfiguredWhatsapp } from '@/components/studio-shell';
 import { Button } from '@/components/ui/button';
-import { CmsPageBlock, CmsText, useCmsPageSections } from '@/components/cms-sections';
+import { CmsServicePageBlock, CmsText, useCmsPageSections } from '@/components/cms-sections';
 import { pageHead } from '@/lib/studio-utils';
 import { useSiteContent } from '@/lib/site-content-context';
 import { defaultWebsitePackages } from '@/lib/studio-content';
@@ -25,17 +25,17 @@ function Web() {
   const faqs = parseSocialMediaFaqs(sections.find(section => section.id === 'faq')?.fields["items"] ?? '');
   const approach = sections.find(section => section.id === 'approach')?.fields;
   return <StudioShell darkHeader>
-    <CmsPageBlock sectionId="hero"><section className="inner-hero">
+    <CmsServicePageBlock sectionId="hero" fallbackHeading={<><CmsText sectionId="hero" field="headingStart">Websites that build</CmsText>{" "}<CmsText sectionId="hero" field="headingAccent">trust</CmsText>{" "}<CmsText sectionId="hero" field="headingEnd">— and business.</CmsText></>}><section className="inner-hero">
       <span className="eyebrow"><CmsText sectionId="hero" field="eyebrow">BUSINESS WEBSITE DESIGN & DEVELOPMENT IN NAMIBIA</CmsText></span>
       <h1><CmsText sectionId="hero" field="headingStart">Websites that build</CmsText><br /><span><CmsText sectionId="hero" field="headingAccent">trust</CmsText></span> <CmsText sectionId="hero" field="headingEnd">— and business.</CmsText></h1>
       <p><CmsText sectionId="hero" field="body">A business website is not just an online presence. It is where trust is built, credibility is proven, and real decisions are made.</CmsText></p>
       <div className="hero-actions">
         <Button variant="studio" asChild><a href={whatsappUrl} target="_blank" rel="noreferrer"><CmsText sectionId="hero" field="buttonLabel">Request a private discussion</CmsText> <ArrowUpRight /></a></Button>
       </div>
-    </section></CmsPageBlock>
+    </section></CmsServicePageBlock>
 
-    <CmsPageBlock sectionId="visual"><ServiceVisual kind="web" /></CmsPageBlock>
-    <CmsPageBlock sectionId="intro"><section className="sm-intro section-pad">
+    <CmsServicePageBlock sectionId="visual"><ServiceVisual kind="web" /></CmsServicePageBlock>
+    <CmsServicePageBlock sectionId="intro"><section className="sm-intro section-pad">
       <div className="sm-intro-grid">
         <span className="eyebrow"><CmsText sectionId="intro" field="eyebrow">CREVORA — STRATEGIC CREATIVE AGENCY</CmsText></span>
         <div>
@@ -44,9 +44,9 @@ function Web() {
           <p><CmsText sectionId="intro" field="paragraph3">From the first impression to the final action, we build websites that guide visitors, strengthen brand perception, and turn attention into meaningful engagement.</CmsText></p>
         </div>
       </div>
-    </section></CmsPageBlock>
+    </section></CmsServicePageBlock>
 
-    <CmsPageBlock sectionId="packages"><section className="sm-packages section-pad" id="packages">
+    <CmsServicePageBlock sectionId="packages"><section className="sm-packages section-pad" id="packages">
       <div className="section-heading reveal">
         <span className="eyebrow"><CmsText sectionId="packages" field="eyebrow">WEBSITE PACKAGES</CmsText></span>
         <h2><CmsText sectionId="packages" field="headingStart">Choose the site</CmsText><br /><CmsText sectionId="packages" field="headingEnd">your business deserves.</CmsText></h2>
@@ -67,9 +67,9 @@ function Web() {
           </div>
         </article>)}
       </div> : <p className="sm-package-empty">Package details are being prepared. Contact us for a tailored plan.</p>}
-    </section></CmsPageBlock>
+    </section></CmsServicePageBlock>
 
-    <CmsPageBlock sectionId="faq"><section className="sm-faq section-pad">
+    <CmsServicePageBlock sectionId="faq"><section className="sm-faq section-pad">
       <div className="section-heading reveal">
         <span className="eyebrow"><CmsText sectionId="faq" field="eyebrow">EVERYTHING YOU NEED TO KNOW</CmsText></span>
         <h2><CmsText sectionId="faq" field="headingStart">Good questions,</CmsText><br /><CmsText sectionId="faq" field="headingEnd">clear answers.</CmsText></h2>
@@ -88,9 +88,9 @@ function Web() {
         <p><CmsText sectionId="faq" field="outro">Still deciding? Let’s talk about which package fits your business.</CmsText></p>
         <Button variant="studio" asChild><a href={whatsappUrl} target="_blank" rel="noreferrer"><CmsText sectionId="faq" field="buttonLabel">Chat via WhatsApp</CmsText> <ArrowUpRight /></a></Button>
       </div>
-    </section></CmsPageBlock>
+    </section></CmsServicePageBlock>
 
-    <CmsPageBlock sectionId="approach"><section className="approach-section">
+    <CmsServicePageBlock sectionId="approach"><section className="approach-section">
       <div className="approach-copy reveal">
         <span className="eyebrow"><CmsText sectionId="approach" field="eyebrow">Business Web Solutions</CmsText></span>
         <h2><CmsText sectionId="approach" field="headingStart">Built to last.</CmsText><br /><span><CmsText sectionId="approach" field="headingEnd">Designed to convert.</CmsText></span></h2>
@@ -102,6 +102,6 @@ function Web() {
         ].map(([t, d]) => <div key={t}><strong>{t}</strong><span>{d}</span></div>)}</div>
         <Button variant="studioLight" asChild><Link to="/contact"><CmsText sectionId="approach" field="buttonLabel">Start the conversation</CmsText> <ArrowUpRight /></Link></Button>
       </div>
-    </section></CmsPageBlock>
+    </section></CmsServicePageBlock>
   </StudioShell>;
 }
