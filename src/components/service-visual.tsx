@@ -72,26 +72,50 @@ function VisualArtwork({ kind }: { kind: 'identity' | 'motion' }) {
     <div className="sv-motion-composition">
       <div className="sv-motion-heading">
         <span className="sv-motion-wordmark"><i />CREATIVE / MOTION</span>
-        <span className="sv-motion-play"><Play size={12} fill="currentColor" /></span>
+        <span className="sv-motion-tools"><span>STORYBOARD</span><i className="sv-motion-play"><Play size={12} fill="currentColor" /></i></span>
       </div>
       <div className="sv-motion-formats">
         <div className="sv-motion-format sv-format-vertical">
-          <span className="sv-format-art"><i /><b /><em /></span>
+          <div className="sv-format-art sv-motion-scene sv-motion-scene-vertical">
+            <span className="sv-motion-scene-kicker">PRODUCT STUDY</span>
+            <i className="sv-motion-light" />
+            <i className="sv-motion-platform" />
+            <span className="sv-motion-product sv-motion-bottle"><i /><b /><em /></span>
+            <span className="sv-motion-lockup"><i /><i /></span>
+          </div>
           <span className="sv-format-label">9:16 <small>REELS</small></span>
         </div>
         <div className="sv-motion-format sv-format-square">
-          <span className="sv-format-art"><i /><b /><em /></span>
+          <div className="sv-format-art sv-motion-scene sv-motion-scene-square">
+            <span className="sv-motion-scene-kicker">PACKAGING STUDY</span>
+            <i className="sv-motion-light" />
+            <i className="sv-motion-platform" />
+            <span className="sv-motion-product sv-motion-box"><i /><b /><em /></span>
+            <span className="sv-motion-product sv-motion-bottle"><i /><b /><em /></span>
+            <span className="sv-motion-lockup"><i /><i /></span>
+          </div>
           <span className="sv-format-label">1:1 <small>FEED</small></span>
         </div>
         <div className="sv-motion-format sv-format-wide">
-          <span className="sv-format-art"><i /><b /><em /></span>
+          <div className="sv-format-art sv-motion-scene sv-motion-scene-wide">
+            <span className="sv-motion-scene-kicker">CAMPAIGN FRAME</span>
+            <i className="sv-motion-light" />
+            <i className="sv-motion-platform" />
+            <span className="sv-motion-lockup"><i /><i /><i /></span>
+            <span className="sv-motion-product sv-motion-bottle"><i /><b /><em /></span>
+          </div>
           <span className="sv-format-label">16:9 <small>FILM</small></span>
         </div>
       </div>
       <div className="sv-motion-timeline">
         <div className="sv-motion-timeline-head"><span>EDIT TIMELINE</span><span className="sv-motion-time">00:12:08</span></div>
-        <div className="sv-motion-track">
-          <i /><i /><i /><i /><i /><i />
+        <div className="sv-motion-track-stack">
+          <span className="sv-motion-track-name">VIDEO</span>
+          <div className="sv-motion-track sv-track-video"><i /><i /><i /><i /><i /></div>
+          <span className="sv-motion-track-name">TYPE</span>
+          <div className="sv-motion-track sv-track-type"><i /><i /><i /></div>
+          <span className="sv-motion-track-name">SOUND</span>
+          <div className="sv-motion-track sv-track-sound"><i /></div>
           <b className="sv-motion-playhead" />
         </div>
         <div className="sv-motion-progress"><i /></div>
