@@ -70,7 +70,15 @@ describe("App routing", () => {
     const motionPage = await renderPage("/creative-visuals-motion-namibia", defaultSiteContent);
 
     expect(brandPage.markup).toContain('class="sv-main sv-art sv-art-identity"');
+    expect(brandPage.markup).toContain("Logo marks");
+    expect(brandPage.markup).toContain("#5346E8");
+    expect(brandPage.markup).toContain("Grid &amp; spacing");
     expect(motionPage.markup).toContain('class="sv-main sv-art sv-art-motion"');
+    expect(motionPage.markup).toContain('class="sv-motion-composition"');
+    expect(motionPage.markup).toContain("EDIT TIMELINE");
+    expect(motionPage.markup).toContain("16:9");
+    expect(brandPage.markup).toContain('class="sv-section sv-identity" aria-hidden="true"');
+    expect(motionPage.markup).toContain('class="sv-section sv-motion" aria-hidden="true"');
   });
 
   it("omits the About portfolio gallery and footer logo", async () => {

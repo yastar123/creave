@@ -1,4 +1,5 @@
 import { Heart, MessageCircle, Play, TrendingUp, Gauge, Smartphone, Monitor, Search } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import svcSocial from '@/assets/svc-social.webp';
 import svcWeb from '@/assets/svc-web.webp';
 import { useCmsPageSections } from '@/components/cms-sections';
@@ -7,22 +8,95 @@ import { SiteMedia } from '@/components/site-media';
 type Kind = 'social' | 'identity' | 'motion' | 'web';
 
 function VisualArtwork({ kind }: { kind: 'identity' | 'motion' }) {
+  const artworkRef = useRef<HTMLDivElement>(null);
+  const [isInView, setIsInView] = useState(false);
+
+  useEffect(() => {
+    if (kind !== 'motion' || !artworkRef.current) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsInView(entry.isIntersecting);
+    }, { threshold: 0.1 });
+    observer.observe(artworkRef.current);
+    return () => observer.disconnect();
+  }, [kind]);
+
   if (kind === 'identity') {
     return <div className="sv-main sv-art sv-art-identity">
       <div className="sv-identity-board">
-        <span className="sv-identity-grid" />
-        <span className="sv-identity-seal" />
-        <span className="sv-identity-type"><i /><i /></span>
-        <span className="sv-identity-bars"><i /><i /><i /></span>
-        <span className="sv-identity-block" />
+        <div className="sv-identity-head">
+          <span className="sv-identity-symbol"><i /><b /></span>
+          <span>Identity system</span>
+          <span className="sv-identity-index">01 / VISUAL</span>
+        </div>
+        <div className="sv-identity-grid">
+          <section className="sv-id-marks">
+            <span className="sv-art-label">Logo marks</span>
+            <div className="sv-id-mark-variants">
+              <span className="sv-id-mark sv-id-mark-color"><i /><b /></span>
+              <span className="sv-id-mark sv-id-mark-dark"><i /><b /></span>
+              <span className="sv-id-mark sv-id-mark-light"><i /><b /></span>
+            </div>
+          </section>
+          <section className="sv-id-type">
+            <span className="sv-art-label">Typography</span>
+            <strong>Aa</strong>
+            <span className="sv-id-type-hierarchy"><b>Heading</b><i /><small>Body copy</small><i /></span>
+          </section>
+          <section className="sv-id-palette">
+            <span className="sv-art-label">Palette</span>
+            <div className="sv-id-swatches">
+              <i><b>#5346E8</b></i><i><b>#FF765E</b></i><i><b>#57BFA5</b></i>
+              <i><b>#F0C95C</b></i><i><b>#F2EEE7</b></i>
+            </div>
+          </section>
+          <section className="sv-id-collateral">
+            <span className="sv-art-label">Print studies</span>
+            <div className="sv-id-paper-stack">
+              <span className="sv-id-envelope"><i /></span>
+              <span className="sv-id-card"><b /><i /><i /></span>
+              <span className="sv-id-label-shape"><i /></span>
+            </div>
+          </section>
+          <section className="sv-id-spacing">
+            <span className="sv-art-label">Grid & spacing</span>
+            <div className="sv-id-grid-mark"><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
+            <span className="sv-id-spacing-caption">Minimum spacing</span>
+          </section>
+        </div>
       </div>
     </div>;
   }
 
-  return <div className="sv-main sv-art sv-art-motion">
-    <div className="sv-motion-frame"><i /><b /></div>
-    <div className="sv-motion-square"><i /></div>
-    <div className="sv-motion-strip">{Array.from({ length: 10 }).map((_, i) => <i key={i} />)}</div>
+  return <div ref={artworkRef} className={`sv-main sv-art sv-art-motion${isInView ? ' is-in-view' : ''}`}>
+    <div className="sv-motion-composition">
+      <div className="sv-motion-heading">
+        <span className="sv-motion-wordmark"><i />CREATIVE / MOTION</span>
+        <span className="sv-motion-play"><Play size={12} fill="currentColor" /></span>
+      </div>
+      <div className="sv-motion-formats">
+        <div className="sv-motion-format sv-format-vertical">
+          <span className="sv-format-art"><i /><b /><em /></span>
+          <span className="sv-format-label">9:16 <small>REELS</small></span>
+        </div>
+        <div className="sv-motion-format sv-format-square">
+          <span className="sv-format-art"><i /><b /><em /></span>
+          <span className="sv-format-label">1:1 <small>FEED</small></span>
+        </div>
+        <div className="sv-motion-format sv-format-wide">
+          <span className="sv-format-art"><i /><b /><em /></span>
+          <span className="sv-format-label">16:9 <small>FILM</small></span>
+        </div>
+      </div>
+      <div className="sv-motion-timeline">
+        <div className="sv-motion-timeline-head"><span>EDIT TIMELINE</span><span className="sv-motion-time">00:12:08</span></div>
+        <div className="sv-motion-track">
+          <i /><i /><i /><i /><i /><i />
+          <b className="sv-motion-playhead" />
+        </div>
+        <div className="sv-motion-progress"><i /></div>
+      </div>
+    </div>
   </div>;
 }
 
