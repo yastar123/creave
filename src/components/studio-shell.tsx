@@ -127,6 +127,15 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
   const location = useLocation();
   const publicGlobals = usePublicCmsGlobals().data?.globals;
   const pageId = cmsPageId(location.pathname);
+  const headerUsesDarkHero = darkHeader || [
+    '/',
+    '/about',
+    '/contact',
+    '/social-media-management-namibia',
+    '/brand-identity-namibia',
+    '/creative-visuals-motion-namibia',
+    '/web-solutions-namibia',
+  ].includes(location.pathname);
   const cmsGlobals = previewGlobals ?? publicGlobals ?? defaultCmsGlobals;
   const settings = cmsGlobals.settings;
   const logo = settings['logo'] && ((settings['logo'].startsWith('/') && !settings['logo'].startsWith('//')) || /^https?:\/\//i.test(settings['logo'])) ? settings['logo'] : '/crevora-logo.png';
@@ -258,7 +267,7 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
-        <header className={`studio-header ${darkHeader ? 'on-dark' : ''} ${scrolled ? 'is-scrolled' : ''} ${servicesOpen ? 'menu-open' : ''}`} data-scrolled={scrolled || undefined}>
+        <header className={`studio-header ${headerUsesDarkHero ? 'on-dark' : ''} ${scrolled ? 'is-scrolled' : ''} ${servicesOpen ? 'menu-open' : ''}`} data-scrolled={scrolled || undefined}>
           <Link to="/" className="wordmark" aria-label="CREVORA home">
             <img
               className="brand-logo"

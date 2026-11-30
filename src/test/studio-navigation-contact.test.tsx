@@ -94,6 +94,7 @@ describe("public navigation and contact form", () => {
   });
 
   it.each([
+    "/",
     "/social-media-management-namibia",
     "/brand-identity-namibia",
     "/creative-visuals-motion-namibia",
@@ -104,6 +105,19 @@ describe("public navigation and contact form", () => {
     await setupApp(initialUrl);
     await screen.findByRole("banner");
     expect(document.querySelector(".studio-header")).toHaveClass("on-dark");
+  });
+
+  it.each([
+    "/services",
+    "/social-media-portfolio",
+    "/journal",
+    "/work",
+    "/privacy-policy",
+    "/terms",
+  ])("uses a dark header over the light or media hero at %s", async (initialUrl) => {
+    await setupApp(initialUrl);
+    await waitFor(() => expect(document.querySelector(".studio-header")).not.toBeNull());
+    expect(document.querySelector(".studio-header")).not.toHaveClass("on-dark");
   });
 
   it("opens the desktop services menu and exposes each service route", async () => {
