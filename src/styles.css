@@ -2024,7 +2024,7 @@ img[loading="lazy"] { border-radius: inherit; }
 .sv-motion-scene-square { background: linear-gradient(145deg, #a9decf 0%, #e4f0e2 58%, #f2d5c6 100%); }
 .sv-motion-scene-wide { background: linear-gradient(115deg, #25243b 0%, #454064 58%, #855a72 100%); }
 .sv-motion-scene::before { position: absolute; z-index: 0; inset: 0; background: linear-gradient(90deg, transparent 49.8%, #ffffff22 50%, transparent 50.2%); content: ""; opacity: .35; }
-.sv-motion-scene-kicker { position: absolute; z-index: 4; top: 7%; left: 8%; color: #403d51; font-size: clamp(5px, .55vw, 7px); font-weight: 700; letter-spacing: .12em; }
+.sv-motion-scene-kicker { position: absolute; z-index: 4; top: 7%; left: 8%; padding: 2px 4px; border-radius: 2px; background: #25243b; color: #FFFFFF; font-size: clamp(5px, .55vw, 7px); font-weight: 700; letter-spacing: .12em; }
 .sv-motion-scene-wide .sv-motion-scene-kicker { color: #fff; }
 .sv-motion-light { position: absolute; z-index: 1; top: -18%; right: -12%; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff9 0%, #fff4 38%, transparent 70%); opacity: .72; }
 .sv-motion-platform { position: absolute; z-index: 1; bottom: 15%; left: 10%; width: 80%; height: 10%; border-radius: 50%; background: #fff9; box-shadow: 0 10px 24px #20203420; }

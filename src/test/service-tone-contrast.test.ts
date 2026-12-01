@@ -30,6 +30,7 @@ describe("service tone contrast", () => {
     expect(styles).toContain(".sv-dark .sv-label { color: #B8B8B8; }");
     expect(styles).toContain(".sv-identity-index { margin-left: auto; color: #6f6c7d");
     expect(styles).toContain(".ss-head .eyebrow");
+    expect(styles).toContain(".sv-motion-scene-kicker { position: absolute; z-index: 4; top: 7%; left: 8%; padding: 2px 4px; border-radius: 2px; background: #25243b; color: #FFFFFF;");
   });
 
   it("applies tone tokens to approach descriptions and FAQ copy", () => {
