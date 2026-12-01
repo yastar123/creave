@@ -207,17 +207,21 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
       el.style.setProperty('--d', `${Math.min(siblings.indexOf(el), 6) * 80}ms`);
     });
     const items = document.querySelectorAll('.reveal, .img-reveal');
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-visible');
-            io.unobserve(e.target);
-          }
-        }),
-      { rootMargin: '0px 0px -8% 0px' },
-    );
-    items.forEach((el) => io.observe(el));
+    let io: IntersectionObserver | undefined;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-visible');
+              io?.unobserve(e.target);
+            }
+          }),
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      document.documentElement.classList.add('reveal-enhanced');
+      items.forEach((el) => io?.observe(el));
+    }
     const bar = document.querySelector<HTMLElement>('.scroll-progress');
     const onScroll = () => {
       if (!bar) return;
@@ -227,7 +231,8 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      io.disconnect();
+      io?.disconnect();
+      document.documentElement.classList.remove('reveal-enhanced');
       window.removeEventListener('scroll', onScroll);
     };
   }, [location.pathname]);
