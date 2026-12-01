@@ -48,9 +48,11 @@ function Services() {
           <ServiceShowcase />
         </CmsPageBlock>
       )}
-      <CmsPageBlock sectionId="services-list">
-        <ServicesSection full />
-      </CmsPageBlock>
+      {SERVICES_PAGE_SECTIONS_ENABLED.servicesList && (
+        <CmsPageBlock sectionId="services-list">
+          <ServicesSection full />
+        </CmsPageBlock>
+      )}
       {SERVICES_PAGE_SECTIONS_ENABLED.selectedWork && (
         <CmsPageBlock sectionId="work">
           <WorkSection />

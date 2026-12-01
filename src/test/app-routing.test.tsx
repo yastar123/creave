@@ -35,11 +35,11 @@ describe("App routing", () => {
     });
   });
 
-  it("limits the Services page to the four service accordion items and a contact CTA", async () => {
+  it("limits the Services page to four showcase cards and a contact CTA", async () => {
     const page = await renderPage("/services", defaultSiteContent);
 
-    expect(page.markup.match(/class="service-item\b/g)).toHaveLength(4);
-    expect(page.markup).not.toContain('class="ss-section"');
+    expect(page.markup.match(/class="ss-card ss-card-/g)).toHaveLength(4);
+    expect(page.markup).not.toContain('class="service-item');
     expect(page.markup).not.toContain('id="selected-work"');
     expect(page.markup).not.toContain('class="work-section');
     expect(page.markup).toContain('class="hv-home-contact hv-light"');

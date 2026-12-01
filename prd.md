@@ -198,7 +198,7 @@ Footer wajib tetap memberikan jalur ke Home, Services, About, Contact, Privacy P
 |---|---|---|---|
 | Home | Hero, service cards, CTA Contact/WhatsApp, footer | Akuisisi dan positioning berfokus pada layanan | Page `home`, globals, collections |
 | About | Hero, intro, direction, focus, collaboration | Menjelaskan studio dan filosofi | Page `about`, globals |
-| Services | Hero, service showcase, service accordion, work preview | Mengarahkan ke layanan spesifik | Page `services`, service collection |
+| Services | Hero, empat kartu showcase layanan, CTA kontak; accordion dan Selected work disembunyikan | Mengarahkan ke layanan spesifik | Page `services`, service collection |
 | Social Media Management | Hero, visual, intro, packages, FAQ, approach | Menjual Social Media 360° | Page `social-media-management`, services |
 | Brand Identity | Hero, visual, intro, coverage, benefits, audience, CTA | Menjual identity system | Page `brand-identity`, services |
 | Creative Visuals & Motion | Hero, visual, intro, packages, benefits, audience, CTA | Menjual asset kreatif/motion | Page `creative-visuals`, services |

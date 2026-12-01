@@ -10,7 +10,8 @@ export const HOME_SECTIONS_ENABLED = {
 } as const;
 
 export const SERVICES_PAGE_SECTIONS_ENABLED = {
-  showcase: false,
+  showcase: true,
+  servicesList: false,
   selectedWork: false,
   contactCta: true,
 } as const;
