@@ -2228,6 +2228,12 @@ img[loading="lazy"] { border-radius: inherit; }
   --inner-hero-accent: var(--studio-ink);
   position: relative;
   isolation: isolate;
+  display: flex;
+  min-height: 100svh;
+  width: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: center;
   padding: clamp(136px, 17svh, 190px) max(var(--gutter), calc((100% - 1320px) / 2)) clamp(64px, 9svh, 100px);
 }
 .inner-hero::before {
