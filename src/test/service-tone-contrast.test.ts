@@ -29,6 +29,7 @@ describe("service tone contrast", () => {
     expect(styles).toContain(".sv-label { font: 11px var(--font-detail); color: #666666");
     expect(styles).toContain(".sv-dark .sv-label { color: #B8B8B8; }");
     expect(styles).toContain(".sv-identity-index { margin-left: auto; color: #6f6c7d");
+    expect(styles).toContain(".ss-head .eyebrow");
   });
 
   it("applies tone tokens to approach descriptions and FAQ copy", () => {

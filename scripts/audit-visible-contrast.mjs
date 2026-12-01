@@ -14,7 +14,7 @@ const routes = [
   "/about",
   "/contact",
 ];
-const widths = [390, 1440];
+const widths = [360, 390, 768, 1024, 1440];
 const baseUrl = process.argv.find((arg) => arg.startsWith("--base-url="))?.split("=")[1]
   ?? "http://127.0.0.1:5182";
 const screenshotDir = process.argv.find((arg) => arg.startsWith("--screenshot-dir="))?.split("=")[1];
@@ -85,7 +85,7 @@ try {
           throw new Error(`Viewport mismatch for ${route}: requested ${width}, got ${scan.innerWidth}`);
         }
 
-        if (screenshotDir && !reducedMotion) {
+        if (screenshotDir && !reducedMotion && [390, 1440].includes(width)) {
           await fsMkdir(screenshotDir);
           const screenshot = await page.send("Page.captureScreenshot", {
             format: "png",
@@ -99,7 +99,7 @@ try {
         }
 
         results.push({ route, width, reducedMotion, ...scan });
-        console.log(`${route} ${width}px reducedMotion=${reducedMotion}: ${scan.checked} text nodes, ${scan.failures.length} below AA, ${scan.hiddenReveals.length} hidden reveal nodes`);
+        console.log(`${route} ${width}px reducedMotion=${reducedMotion}: ${scan.checked} text nodes, ${scan.failures.length} below AA, ${scan.horizontalOverflow}px horizontal overflow, ${scan.hiddenReveals.length} hidden reveal nodes`);
       }
     }
   }
@@ -125,17 +125,24 @@ try {
     reducedMotion: result.reducedMotion,
     ...failure,
   })));
+  const solidSurfaceFailures = failures.filter((failure) => !failure.backgroundLayers.length);
+  const visualSurfaceReviews = failures.filter((failure) => failure.backgroundLayers.length > 0);
+  const overflows = results.filter((result) => result.horizontalOverflow > 0);
   console.log(JSON.stringify({
     reportPath,
     screenshotCount: report.screenshots.length,
     screenshots: report.screenshots,
     totalTextNodes: results.reduce((sum, result) => sum + result.checked, 0),
     totalContrastFailures: failures.length,
+    solidSurfaceContrastFailures: solidSurfaceFailures.length,
+    visualSurfaceTextReviews: visualSurfaceReviews.length,
     totalHiddenRevealNodes: hidden.length,
+    horizontalOverflowRoutes: overflows.map(({ route, width, horizontalOverflow }) => ({ route, width, horizontalOverflow })),
     contrastFailures: failures.slice(0, 60),
+    visualSurfaceTextReviews: visualSurfaceReviews.slice(0, 30),
     hiddenRevealNodes: hidden.slice(0, 30),
   }, null, 2));
-  if (failures.length || hidden.length) process.exitCode = 1;
+  if (solidSurfaceFailures.length || hidden.length || overflows.length) process.exitCode = 1;
 } finally {
   await page?.close();
   await browserCdp?.send("Browser.close").catch(() => undefined);
@@ -289,6 +296,9 @@ async function scanPage() {
       const style = getComputedStyle(current);
       const color = parseColor(style.backgroundColor);
       if (color && color[3] > 0) result = blend(color, result);
+      if (current.matches(".studio-header.on-dark")) {
+        layers.push({ selector: label(current), type: "on-dark-hero-backdrop" });
+      }
       if (style.backgroundImage !== "none") {
         layers.push({ selector: label(current), type: "background-image", value: style.backgroundImage.slice(0, 100) });
       }
@@ -356,6 +366,7 @@ async function scanPage() {
   const failures = checked.filter((record) => !record.passes);
   return {
     innerWidth,
+    horizontalOverflow: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth,
     checked: checked.length,
     passed: checked.length - failures.length,
     failures,

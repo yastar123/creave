@@ -7,6 +7,17 @@ import { renderPage } from "@/entry-server";
 import { getCmsPageDefaultSections } from "@/lib/cms-page-defaults";
 import { defaultSiteContent } from "@/lib/studio-content";
 
+function getH1Text(markup: string) {
+  const heading = markup.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1];
+  if (!heading) throw new Error("Expected an h1 in server-rendered page markup.");
+  return heading
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
@@ -55,6 +66,25 @@ describe("App routing", () => {
     expect(page.markup).toContain("Social media &amp; high-conversion websites");
     expect(page.markup).toContain("We engineer high-performance social media strategies");
     expect(page.markup).toContain("class=\"hv-hero-cover\"");
+  });
+
+  it("preserves the exact h1 copy on every homepage and inner-page hero", async () => {
+    const expectedHeadings = new Map([
+      ["/", "Building brands people trust, remember, and choose."],
+      ["/services", "Your brand. Its next chapter."],
+      ["/about", "Building Brands People Trust, Remember, and Choose"],
+      ["/contact", "Let’s talk about your brand."],
+      ["/social-media-management-namibia", "Social Media Management Services in Namibia"],
+      ["/brand-identity-namibia", "Brand identity & visual systems for business."],
+      ["/creative-visuals-motion-namibia", "Creative visuals & motion that communicate, not just decorate."],
+      ["/web-solutions-namibia", "Business Website Design & Development in Namibia"],
+    ]);
+
+    for (const [route, expected] of expectedHeadings) {
+      const page = await renderPage(route, defaultSiteContent);
+      expect(page.markup.match(/<h1\b/g), route).toHaveLength(1);
+      expect(getH1Text(page.markup), route).toBe(expected);
+    }
   });
 
   it("renders one centered homepage contact CTA before the footer", async () => {
