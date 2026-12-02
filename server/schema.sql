@@ -16,8 +16,16 @@ CREATE INDEX IF NOT EXISTS contact_inquiries_created_at_idx
 
 CREATE TABLE IF NOT EXISTS public.cms_admins (
   email VARCHAR(255) PRIMARY KEY,
+  password_hash TEXT,
+  session_version INTEGER NOT NULL DEFAULT 0,
+  password_changed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.cms_admins
+  ADD COLUMN IF NOT EXISTS password_hash TEXT,
+  ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS public.cms_pages (
   page_id VARCHAR(100) PRIMARY KEY,

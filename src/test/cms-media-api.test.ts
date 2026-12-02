@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import express from "express";
 import { createServer, type Server } from "node:http";
+import type { Pool } from "pg";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { registerCmsMediaRoutes } from "../../server/media";
@@ -21,6 +22,7 @@ function makeAdminCookie() {
     email: testAdminEmail,
     iat: now,
     exp: now + 300,
+    version: 0,
     iss: "crevora-admin",
     aud: "crevora-cms",
   })).toString("base64url");
@@ -54,7 +56,10 @@ describe("CMS media library API", () => {
     mediaDirectory = await mkdtemp(path.join(tmpdir(), "crevora-cms-media-"));
 
     const app = express();
-    registerCmsMediaRoutes(app, mediaDirectory);
+    const authPool = {
+      query: async () => ({ rows: [{ password_hash: null, session_version: 0 }] }),
+    } as unknown as Pool;
+    registerCmsMediaRoutes(app, mediaDirectory, authPool);
     app.use("/uploads", express.static(mediaDirectory));
     server = createServer(app);
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

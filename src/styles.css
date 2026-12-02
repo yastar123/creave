@@ -1602,6 +1602,9 @@ img[loading="lazy"] { border-radius: inherit; }
 .auth-submit { min-height: 50px; margin-top: 4px; border: 0; background: #f2f2f0; color: #0b0b0c; font: 11px/1 var(--font-detail); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .auth-submit:disabled { opacity: .65; cursor: wait; }
 .auth-error { margin: 0 !important; color: #ffb3a6 !important; font-size: 12px !important; }
+.auth-text-button { margin-top: 20px; padding: 0; border: 0; background: transparent; color: #d5d5d2; font: 11px/1.5 var(--font-detail); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.auth-text-button:disabled { opacity: .65; cursor: wait; }
+.auth-dialog-overlay { position: fixed; z-index: 1000; inset: 0; }
 
 .cms-public-sections { display: grid; }
 .cms-public-section { display: grid; gap: 20px; padding: clamp(48px, 8vw, 110px) var(--gutter); border-top: 1px solid var(--studio-line); background: var(--studio-paper); }

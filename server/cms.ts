@@ -23,7 +23,7 @@ import {
   type SiteContent,
   type SiteContentCollection,
 } from "../src/lib/site-content-shared";
-import { getAdminSession } from "./auth";
+import { getAdminSessionForStore } from "./auth";
 
 export const cmsSectionSchema = z.object({
   id: z.string().trim().min(1).max(80).regex(/^[a-zA-Z0-9_-]+$/),
@@ -248,7 +248,7 @@ export function registerCmsRoutes(app: Express, pool: Pool) {
     });
   });
 
-  app.use("/api/cms/admin", createAdminGuard());
+  app.use("/api/cms/admin", createAdminGuard(pool));
 
   app.get("/api/cms/admin/collections", async (_request, response) => {
     const content = await loadSiteContent(pool);
@@ -595,9 +595,9 @@ export function registerCmsRoutes(app: Express, pool: Pool) {
   });
 }
 
-function createAdminGuard() {
+function createAdminGuard(pool: Pool) {
   return async (request: Request, response: Response, next: NextFunction) => {
-    const session = getAdminSession(request);
+    const session = await getAdminSessionForStore(request, pool);
     if (!session) {
       response.status(401).json({ error: "Sign in to manage site content." });
       return;

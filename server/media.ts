@@ -4,8 +4,9 @@ import path from "node:path";
 import type { Express, NextFunction, Request, Response } from "express";
 import { fileTypeFromFile } from "file-type";
 import multer from "multer";
+import type { Pool } from "pg";
 
-import { getAdminSession } from "./auth";
+import { getAdminSessionForStore } from "./auth";
 
 const maxFileSize = 100 * 1024 * 1024;
 const allowedTypes: Record<string, string> = {
@@ -18,7 +19,7 @@ const allowedTypes: Record<string, string> = {
   "video/webm": "webm",
 };
 
-export function registerCmsMediaRoutes(app: Express, mediaDirectory: string) {
+export function registerCmsMediaRoutes(app: Express, mediaDirectory: string, pool: Pool) {
   const upload = multer({
     storage: multer.diskStorage({
       destination: (_request, _file, callback) => {
@@ -42,8 +43,8 @@ export function registerCmsMediaRoutes(app: Express, mediaDirectory: string) {
     },
   });
 
-  app.use("/api/cms/admin/media", (request: Request, response: Response, next: NextFunction) => {
-    if (!getAdminSession(request)) {
+  app.use("/api/cms/admin/media", async (request: Request, response: Response, next: NextFunction) => {
+    if (!(await getAdminSessionForStore(request, pool))) {
       response.status(401).json({ error: "Sign in to manage site media." });
       return;
     }

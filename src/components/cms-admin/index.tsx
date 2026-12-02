@@ -11,6 +11,7 @@ import {
   GripVertical,
   Image,
   Inbox,
+  KeyRound,
   Layers3,
   LayoutDashboard,
   LoaderCircle,
@@ -48,6 +49,7 @@ import { CmsOverview } from "./overview";
 import { CmsCollections } from "./collections";
 import { CmsMediaField } from "./media-field";
 import { CmsMediaLibrary } from "./media-library";
+import { PasswordChangeDialog } from "../password-management";
 
 import "./cms-admin.css";
 
@@ -664,6 +666,7 @@ export function CmsDashboard({ onLogout }: { onLogout: () => void }) {
     }
   });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [previewFrameReady, setPreviewFrameReady] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
   const [sections, setSections] = useState<CmsSection[]>([]);
@@ -1304,9 +1307,14 @@ export function CmsDashboard({ onLogout }: { onLogout: () => void }) {
               </div>
             </>
           )}
-          <button className="ca-logout-button" onClick={onLogout} type="button">
-            <LogOut size={14} /> Sign out
-          </button>
+          <div className="ca-account-actions">
+            <button className="ca-logout-button" onClick={() => setPasswordDialogOpen(true)} type="button">
+              <KeyRound size={14} /> Change password
+            </button>
+            <button className="ca-logout-button" onClick={onLogout} type="button">
+              <LogOut size={14} /> Sign out
+            </button>
+          </div>
         </header>
 
         {activeView === "pages" && mutationError && (
@@ -1591,6 +1599,7 @@ export function CmsDashboard({ onLogout }: { onLogout: () => void }) {
         </div>
         )}
       </section>
+      {passwordDialogOpen && <PasswordChangeDialog onClose={() => setPasswordDialogOpen(false)} />}
     </main>
   );
 }

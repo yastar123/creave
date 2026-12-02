@@ -21,6 +21,7 @@ function makeAdminCookie() {
     email: testAdminEmail,
     iat: now,
     exp: now + 300,
+    version: 0,
     iss: "crevora-admin",
     aud: "crevora-cms",
   })).toString("base64url");
@@ -41,6 +42,9 @@ describe("CMS collection API", () => {
 
     const fakePool = {
       query: async (sql: string, values?: unknown[]) => {
+        if (sql.includes("SELECT password_hash, session_version FROM public.cms_admins")) {
+          return { rows: [{ password_hash: null, session_version: 0 }] };
+        }
         if (sql.includes("SELECT collection_key, items")) {
           return {
             rows: Object.entries(storedContent).map(([collection_key, items]) => ({

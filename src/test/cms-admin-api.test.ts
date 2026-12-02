@@ -42,6 +42,7 @@ function makeAdminCookie() {
     email: testAdminEmail,
     iat: now,
     exp: now + 300,
+    version: 0,
     iss: "crevora-admin",
     aud: "crevora-cms",
   })).toString("base64url");
@@ -96,6 +97,10 @@ function createFakePool() {
 
   const pool = {
     async query(sql: string, values: unknown[] = []) {
+      if (sql.includes("SELECT password_hash, session_version FROM public.cms_admins")) {
+        return { rows: [{ password_hash: null, session_version: 0 }] };
+      }
+
       if (sql.includes("WHERE page_id = $1 OR ($2::text IS NOT NULL AND route = $2)")) {
         const pageId = String(values[0] ?? "");
         const route = values[1] === null ? null : String(values[1] ?? "");

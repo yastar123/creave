@@ -88,6 +88,7 @@
 .ca-save-status.status-dirty { color: #956d27; }
 .ca-logout-button { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 10px; border: 1px solid var(--ca-line); background: transparent; color: #41453f; font-size: 11px; cursor: pointer; }
 .ca-logout-button:hover { background: #fff; }
+.ca-account-actions { display: flex; align-items: center; gap: 8px; }
 .ca-sidebar-toggle { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border: 1px solid var(--ca-line); background: transparent; color: #41453f; cursor: pointer; transition: background .16s ease; }
 .ca-sidebar-toggle:hover { background: #fff; }
 .ca-spin { animation: ca-spin 1s linear infinite; }
@@ -405,7 +406,8 @@
   .ca-topbar .ca-save-status { grid-column: 1; grid-row: 2; }
   .ca-mobile-select-wrap { grid-column: 2; grid-row: 1; margin: 0; }
   .ca-topbar-left { grid-column: 1; grid-row: 1; }
-  .ca-logout-button { grid-column: 2; grid-row: 2; justify-self: end; }
+  .ca-account-actions { grid-column: 2; grid-row: 2; justify-self: end; }
+  .ca-account-actions .ca-logout-button { min-height: 32px; padding: 0 7px; font-size: 10px; }
   .ca-content-layout { padding: 22px 14px 32px; }
   .ca-module-layout { gap: 15px; padding: 22px 14px 32px; }
   .ca-module-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
