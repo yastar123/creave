@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import express from "express";
@@ -49,15 +49,29 @@ describe("CMS media library API", () => {
   let server: Server;
   let origin: string;
   let mediaDirectory: string;
+  let contentCollections: Array<{ collection_key: string; items: unknown }>;
+  let contentPages: Array<{ page_id: string; sections: unknown }>;
+  let contentGlobals: Array<{ content_key: string; content: unknown }>;
 
   beforeEach(async () => {
     process.env["CMS_ADMIN_EMAIL"] = testAdminEmail;
     process.env["SESSION_SECRET"] = testSessionSecret;
     mediaDirectory = await mkdtemp(path.join(tmpdir(), "crevora-cms-media-"));
+    contentCollections = [];
+    contentPages = [];
+    contentGlobals = [];
 
     const app = express();
     const authPool = {
-      query: async () => ({ rows: [{ password_hash: null, session_version: 0 }] }),
+      query: async (sql: string) => {
+        if (sql.includes("cms_admins")) {
+          return { rows: [{ password_hash: null, session_version: 0 }] };
+        }
+        if (sql.includes("cms_content_collections")) return { rows: contentCollections };
+        if (sql.includes("cms_pages")) return { rows: contentPages };
+        if (sql.includes("cms_globals")) return { rows: contentGlobals };
+        return { rows: [] };
+      },
     } as unknown as Pool;
     registerCmsMediaRoutes(app, mediaDirectory, authPool);
     app.use("/uploads", express.static(mediaDirectory));
@@ -155,5 +169,89 @@ describe("CMS media library API", () => {
     const result = await response.json();
     expect(response.status, JSON.stringify(result)).toBe(415);
     expect(result.error).toMatch(/file contents/i);
+  });
+
+  it("deletes an unreferenced upload and returns 404 when it is already missing", async () => {
+    const id = "550e8400-e29b-41d4-a716-446655440000.png";
+    await writeFile(path.join(mediaDirectory, id), "uploaded file");
+    const response = await fetch(`${origin}/api/cms/admin/media/${id}`, {
+      method: "DELETE",
+      headers: { Cookie: makeAdminCookie() },
+    });
+
+    expect(response.status).toBe(200);
+    expect(await readdir(mediaDirectory)).toEqual([]);
+    const missing = await fetch(`${origin}/api/cms/admin/media/${id}`, {
+      method: "DELETE",
+      headers: { Cookie: makeAdminCookie() },
+    });
+    expect(missing.status).toBe(404);
+  });
+
+  it("blocks deletion of referenced media until an explicit second-step confirmation", async () => {
+    const id = "550e8400-e29b-41d4-a716-446655440001.png";
+    await writeFile(path.join(mediaDirectory, id), "uploaded file");
+    contentCollections = [{
+      collection_key: "services",
+      items: [{ image: `/uploads/${id}` }],
+    }];
+    contentPages = [{
+      page_id: "home",
+      sections: [{ fields: { coverImage: `/uploads/${id}` } }],
+    }];
+    contentGlobals = [{
+      content_key: "settings",
+      content: { logo: `/uploads/${id}` },
+    }];
+
+    const headers = { Cookie: makeAdminCookie() };
+    const blocked = await fetch(`${origin}/api/cms/admin/media/${id}`, {
+      method: "DELETE",
+      headers,
+    });
+    const blockedBody = await blocked.json() as { usages: string[] };
+    expect(blocked.status).toBe(409);
+    expect(blockedBody.usages).toContain("CMS collection services[0].image");
+    expect(blockedBody.usages).toContain("CMS page home[0].fields.coverImage");
+    expect(blockedBody.usages).toContain("Site settings settings.logo");
+    expect(await readdir(mediaDirectory)).toContain(id);
+
+    const confirmed = await fetch(`${origin}/api/cms/admin/media/${id}?confirm=used`, {
+      method: "DELETE",
+      headers,
+    });
+    expect(confirmed.status).toBe(200);
+    expect(await readdir(mediaDirectory)).toEqual([]);
+  });
+
+  it("rejects unauthenticated, malformed, traversal, and built-in asset delete requests", async () => {
+    const protectedResponse = await fetch(
+      `${origin}/api/cms/admin/media/550e8400-e29b-41d4-a716-446655440002.png`,
+      { method: "DELETE" },
+    );
+    expect(protectedResponse.status).toBe(401);
+
+    for (const id of ["not-a-uuid.png", "crevora-logo.png", "..%2f..%2fcrevora-logo.png"]) {
+      const response = await fetch(`${origin}/api/cms/admin/media/${id}`, {
+        method: "DELETE",
+        headers: { Cookie: makeAdminCookie() },
+      });
+      expect(response.status).toBe(400);
+    }
+  });
+
+  it("rate-limits authenticated media deletion attempts", async () => {
+    const statuses: number[] = [];
+    for (let index = 0; index < 11; index += 1) {
+      const id = `550e8400-e29b-41d4-a716-${String(index).padStart(12, "0")}.png`;
+      const response = await fetch(`${origin}/api/cms/admin/media/${id}`, {
+        method: "DELETE",
+        headers: { Cookie: makeAdminCookie() },
+      });
+      statuses.push(response.status);
+    }
+
+    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(404));
+    expect(statuses[10]).toBe(429);
   });
 });

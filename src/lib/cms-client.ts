@@ -24,6 +24,17 @@ export type CmsMediaAsset = {
   uploadedAt: string;
 };
 
+export class CmsMediaDeleteError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly usages: string[] = [],
+  ) {
+    super(message);
+    this.name = "CmsMediaDeleteError";
+  }
+}
+
 export type CmsInquiry = {
   id: string;
   name: string;
@@ -106,6 +117,37 @@ export function useUploadCmsMedia() {
         method: "POST",
         body: formData,
       });
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["cms", "admin", "media"] });
+    },
+  });
+}
+
+export function useDeleteCmsMedia() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ name, confirmUsed }: { name: string; confirmUsed?: boolean }) => {
+      const query = confirmUsed ? "?confirm=used" : "";
+      const response = await fetch(`/api/cms/admin/media/${encodeURIComponent(name)}${query}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        deleted?: boolean;
+        error?: string;
+        usages?: unknown;
+      };
+      if (!response.ok) {
+        throw new CmsMediaDeleteError(
+          payload.error || `Request failed (${response.status}).`,
+          response.status,
+          Array.isArray(payload.usages)
+            ? payload.usages.filter((usage): usage is string => typeof usage === "string")
+            : [],
+        );
+      }
+      return payload;
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["cms", "admin", "media"] });

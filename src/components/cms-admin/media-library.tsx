@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Check, Copy, ImagePlus, LoaderCircle, Video } from "lucide-react";
 
 import { useAdminMedia, useUploadCmsMedia } from "@/lib/cms-client";
+import { CmsMediaDeleteControl } from "./media-delete-control";
 
 const accept = "image/avif,image/gif,image/jpeg,image/png,image/webp,video/mp4,video/webm";
 
@@ -119,6 +120,13 @@ export function CmsMediaLibrary() {
                         {feedback === `${asset.url} copied to clipboard.` ? <Check size={14} /> : <Copy size={14} />}
                       </button>
                     </div>
+                    <CmsMediaDeleteControl
+                      asset={asset}
+                      onDeleted={(deleted) => {
+                        setFeedback(`${deleted.name} deleted.`);
+                        setError("");
+                      }}
+                    />
                   </div>
                 </article>
               );

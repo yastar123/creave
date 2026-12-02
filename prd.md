@@ -493,7 +493,9 @@ Validasi collection:
 - File disimpan pada `public/uploads/`.
 - URL publik berbentuk `/uploads/<uuid>.<extension>`.
 - Upload memeriksa MIME/detected file type, bukan ekstensi saja.
-- Admin dapat melihat dan menggunakan aset media.
+- Admin dapat melihat, menggunakan, dan menghapus aset media UUID versi 4.
+- Penghapusan dibatasi admin guard dan rate limit, memeriksa pemakaian di collections, page sections, globals, serta default CMS bawaan. Aset terpakai menghasilkan `409` dan hanya dapat dihapus setelah konfirmasi eksplisit tahap kedua; data CMS tidak diubah otomatis.
+- Sebelum penghapusan massal, backup `public/uploads/` beserta database.
 - `public/uploads/` harus dibackup bersama database.
 - Folder uploads tidak dilacak Git.
 
@@ -818,6 +820,7 @@ Target awal yang direkomendasikan:
 - `400` untuk payload atau parameter invalid.
 - `401` untuk admin auth yang hilang atau tidak valid.
 - `409` untuk slug CMS duplicate.
+- `409` untuk file media yang masih direferensikan tanpa konfirmasi penghapusan eksplisit.
 - `413` untuk collection/page/upload yang terlalu besar.
 - `415` untuk tipe upload tidak didukung.
 - `503` untuk database atau konfigurasi tidak tersedia.

@@ -3,6 +3,7 @@ import { ImagePlus, Library, LoaderCircle, Video } from 'lucide-react';
 
 import { useAdminMedia, useUploadCmsMedia, type CmsMediaAsset } from '@/lib/cms-client';
 import { resolveSiteImageSource } from '@/lib/site-image-source';
+import { CmsMediaDeleteControl } from './media-delete-control';
 
 export type CmsMediaKind = 'image' | 'video' | 'any';
 
@@ -21,6 +22,7 @@ export function CmsMediaField({ value, onChange, label, kind = 'image' }: { valu
   const fileInput = useRef<HTMLInputElement>(null);
   const [browsing, setBrowsing] = useState(false);
   const [error, setError] = useState('');
+  const [deleteStatus, setDeleteStatus] = useState('');
   const [previewError, setPreviewError] = useState('');
   const media = useAdminMedia(browsing);
   const upload = useUploadCmsMedia();
@@ -125,22 +127,28 @@ export function CmsMediaField({ value, onChange, label, kind = 'image' }: { valu
           ) : (
             <div className="ca-media-grid">
               {assets.map((asset) => (
-                <button
-                  className="ca-media-choice"
-                  key={asset.name}
-                  onClick={() => {
-                    onChange(asset.url);
-                    setBrowsing(false);
-                  }}
-                  title={asset.name}
-                  type="button"
-                >
-                  <MediaPreview asset={asset} />
-                  <span>{asset.name}</span>
-                </button>
+                <div className="ca-media-choice-card" key={asset.name}>
+                  <button
+                    className="ca-media-choice"
+                    onClick={() => {
+                      onChange(asset.url);
+                      setBrowsing(false);
+                    }}
+                    title={asset.name}
+                    type="button"
+                  >
+                    <MediaPreview asset={asset} />
+                    <span>{asset.name}</span>
+                  </button>
+                  <CmsMediaDeleteControl
+                    asset={asset}
+                    onDeleted={(deleted) => setDeleteStatus(`${deleted.name} deleted.`)}
+                  />
+                </div>
               ))}
             </div>
           )}
+          {deleteStatus && <p className="ca-media-delete-status" role="status">{deleteStatus}</p>}
         </div>
       )}
       {error && (

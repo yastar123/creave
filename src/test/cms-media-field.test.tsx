@@ -55,9 +55,9 @@ describe('CMS media fields', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Browse media' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Choose video value' });
-    expect(await screen.findByRole('button', { name: /showreel\.mp4/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /brand\.png/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /showreel\.mp4/ }));
+    expect(await screen.findByRole('button', { name: /^showreel\.mp4$/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^brand\.png$/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^showreel\.mp4$/ }));
 
     expect(onChange).toHaveBeenCalledWith('/uploads/showreel.mp4');
     expect(dialog).not.toBeInTheDocument();
@@ -90,5 +90,54 @@ describe('CMS media fields', () => {
     fireEvent.error(container.querySelector('.ca-media-current img')!);
 
     expect(screen.getByRole('alert')).toHaveTextContent('This image could not be loaded. Choose a valid upload or URL.');
+  });
+
+  it('requires an explicit second confirmation to delete media still used by CMS content', async () => {
+    const id = '550e8400-e29b-41d4-a716-446655440003.png';
+    const deletableAsset = { ...assets[0]!, name: id, url: `/uploads/${id}` };
+    let remainingAssets = [deletableAsset];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input), 'http://localhost');
+      if (init?.method === 'DELETE') {
+        if (!url.searchParams.has('confirm')) {
+          return Promise.resolve({
+            ok: false,
+            status: 409,
+            json: async () => ({
+              error: 'This file is still used by CMS content or built-in defaults.',
+              usages: ['CMS collection services[1].image'],
+            }),
+          } as Response);
+        }
+        remainingAssets = remainingAssets.filter((asset) => asset.name !== id);
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ deleted: true }) } as Response);
+      }
+      return response({ assets: remainingAssets });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <CmsMediaField kind="image" label="Image" onChange={vi.fn()} value="" />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Browse media' }));
+    await screen.findByRole('dialog', { name: 'Choose Image' });
+    fireEvent.click(await screen.findByRole('button', { name: `Delete ${id}` }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete file' }));
+
+    expect(await screen.findByText('CMS collection services[1].image')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        `/api/cms/admin/media/${id}?confirm=used`,
+        expect.objectContaining({ method: 'DELETE' }),
+      );
+    });
+    expect(await screen.findByRole('status')).toHaveTextContent(`${id} deleted.`);
   });
 });

@@ -2,10 +2,13 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readdir, rename, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import type { Express, NextFunction, Request, Response } from "express";
+import { rateLimit } from "express-rate-limit";
 import { fileTypeFromFile } from "file-type";
 import multer from "multer";
 import type { Pool } from "pg";
 
+import { defaultCmsGlobals } from "../src/lib/cms-shared";
+import { cmsPageDefaultSections } from "../src/lib/cms-page-defaults";
 import { getAdminSessionForStore } from "./auth";
 
 const maxFileSize = 100 * 1024 * 1024;
@@ -18,8 +21,59 @@ const allowedTypes: Record<string, string> = {
   "video/mp4": "mp4",
   "video/webm": "webm",
 };
+const mediaFileId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(avif|gif|jpg|png|webp|mp4|webm)$/;
+
+function collectMediaReferences(value: unknown, needle: string, location: string, results: string[]) {
+  if (typeof value === "string") {
+    if (value.includes(needle)) results.push(location);
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => collectMediaReferences(item, needle, `${location}[${index}]`, results));
+    return;
+  }
+  if (value && typeof value === "object") {
+    for (const [key, nested] of Object.entries(value)) {
+      collectMediaReferences(nested, needle, `${location}.${key}`, results);
+    }
+  }
+}
+
+async function findMediaReferences(pool: Pool, url: string) {
+  const [collections, pages, globals] = await Promise.all([
+    pool.query<{ collection_key: string; items: unknown }>(
+      "SELECT collection_key, items FROM public.cms_content_collections",
+    ),
+    pool.query<{ page_id: string; sections: unknown }>(
+      "SELECT page_id, sections FROM public.cms_pages",
+    ),
+    pool.query<{ content_key: string; content: unknown }>(
+      "SELECT content_key, content FROM public.cms_globals",
+    ),
+  ]);
+  const usages: string[] = [];
+  for (const row of collections.rows) {
+    collectMediaReferences(row.items, url, `CMS collection ${row.collection_key}`, usages);
+  }
+  for (const row of pages.rows) {
+    collectMediaReferences(row.sections, url, `CMS page ${row.page_id}`, usages);
+  }
+  for (const row of globals.rows) {
+    collectMediaReferences(row.content, url, `Site settings ${row.content_key}`, usages);
+  }
+  collectMediaReferences(cmsPageDefaultSections, url, "Built-in page defaults", usages);
+  collectMediaReferences(defaultCmsGlobals, url, "Built-in site settings", usages);
+  return [...new Set(usages)];
+}
 
 export function registerCmsMediaRoutes(app: Express, mediaDirectory: string, pool: Pool) {
+  const deleteLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Media deletion is temporarily unavailable. Try again later." },
+  });
   const upload = multer({
     storage: multer.diskStorage({
       destination: (_request, _file, callback) => {
@@ -76,6 +130,54 @@ export function registerCmsMediaRoutes(app: Express, mediaDirectory: string, poo
       assets: assets.filter((asset): asset is NonNullable<typeof asset> => asset !== null)
         .sort((left, right) => right.uploadedAt.localeCompare(left.uploadedAt)),
     });
+  });
+
+  app.delete("/api/cms/admin/media/:id", deleteLimiter, async (request, response) => {
+    const id = request.params["id"] ?? "";
+    if (!mediaFileId.test(id)) {
+      response.status(400).json({ error: "The media ID is invalid." });
+      return;
+    }
+
+    const resolvedDirectory = path.resolve(mediaDirectory);
+    const filePath = path.resolve(resolvedDirectory, id);
+    if (path.dirname(filePath) !== resolvedDirectory) {
+      response.status(400).json({ error: "The media ID is invalid." });
+      return;
+    }
+
+    try {
+      await stat(filePath);
+    } catch (error) {
+      if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
+        response.status(404).json({ error: "Media file not found." });
+        return;
+      }
+      throw error;
+    }
+
+    const url = `/uploads/${id}`;
+    const usages = await findMediaReferences(pool, url);
+    const confirmedUsed = request.query["confirm"] === "used";
+    if (usages.length > 0 && !confirmedUsed) {
+      response.status(409).json({
+        error: "This file is still used by CMS content or built-in defaults.",
+        usages,
+      });
+      return;
+    }
+
+    try {
+      await unlink(filePath);
+      response.json({ deleted: true, name: id });
+    } catch (error) {
+      if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
+        response.status(404).json({ error: "Media file not found." });
+        return;
+      }
+      console.error("CMS media deletion failed:", error);
+      response.status(500).json({ error: "The media file could not be deleted." });
+    }
   });
 
   app.post("/api/cms/admin/media", (request, response, next) => {
