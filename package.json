@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "start": "NODE_ENV=production tsx server/index.ts",
     "db:push": "tsx scripts/db-push.ts",
+    "reset-admin-password": "tsx scripts/reset-admin-password.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
