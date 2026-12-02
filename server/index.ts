@@ -21,6 +21,7 @@ import {
 import { registerAuthRoutes } from "./auth";
 import { getConfiguredAdminPath } from "./admin-path";
 import { registerCmsMediaRoutes } from "./media";
+import { cmsJsonBodyParser } from "./cms-body-parser";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const clientDirectory = path.join(projectRoot, "dist", "client");
@@ -48,7 +49,7 @@ let productionRenderer: Promise<PageRenderer> | undefined;
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
-app.use(express.json({ limit: "12kb" }));
+app.use(cmsJsonBodyParser);
 
 registerAuthRoutes(app, pool);
 registerCmsRoutes(app, pool);
@@ -205,6 +206,10 @@ async function startServer() {
       _next: express.NextFunction,
     ) => {
       console.error("Request failed:", error);
+      if (typeof error === "object" && error !== null && "type" in error && error.type === "entity.too.large") {
+        response.status(413).json({ error: "Request payload is too large." });
+        return;
+      }
       response.status(500).json({ error: "An unexpected server error occurred." });
     },
   );
@@ -232,6 +237,8 @@ async function renderReactPage(url: string): Promise<RenderedPage> {
     "/brand-identity-namibia": "brand-identity",
     "/creative-visuals-motion-namibia": "creative-visuals",
     "/web-solutions-namibia": "web-solutions",
+    "/privacy-policy": "privacy-policy",
+    "/terms": "terms",
   };
   const pathname = new URL(url, "http://localhost").pathname;
   const pageId = cmsPageIdByRoute[pathname];

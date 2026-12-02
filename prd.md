@@ -450,10 +450,11 @@ Perilaku:
 - Section tersimpan lama tanpa field `enabled` diperlakukan aktif. Section nonaktif tidak dirender pada halaman publik atau SSR; jika hero layanan nonaktif, heading H1 tetap tersedia secara visually hidden.
 - Field dapat mencakup text, image, video, JSON media override, dan lists.
 - Built-in page memiliki default sections yang digabung dengan stored sections.
+- Privacy Policy dan Terms menggunakan section CMS `policy` dan `terms`; judul, daftar isi (`items`), dan tanggal `updated` dapat diedit di page editor. Nilai tanggal bawaan menjadi fallback untuk data lama.
 - Admin dapat membuat dan menghapus custom page.
 - Custom page memakai slug `/pages/:slug`.
 - URL slug harus unik.
-- Payload page dibatasi sekitar 400 KB.
+- Payload page dibatasi sekitar 400 KB; body JSON untuk penyimpanan section dapat mencapai batas tersebut, sementara endpoint lain tetap memakai batas body yang lebih kecil.
 - Perubahan disimpan ke PostgreSQL.
 
 ### 9.4 Shared globals

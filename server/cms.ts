@@ -30,7 +30,7 @@ export const cmsSectionSchema = z.object({
   type: z.enum(cmsSectionTypes),
   title: z.string().trim().min(1).max(160),
   enabled: z.boolean().default(true),
-  fields: z.record(z.string().max(80), z.string().max(8000)).default({}),
+  fields: z.record(z.string().max(80), z.string().max(400_000)).default({}),
 });
 
 export const cmsSectionsSchema = z.array(cmsSectionSchema).max(80);

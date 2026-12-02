@@ -6,6 +6,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { registerCmsRoutes } from "../../server/cms";
 import { defaultCmsGlobals } from "@/lib/cms-shared";
+import { cmsJsonBodyParser } from "../../server/cms-body-parser";
+import { renderPage } from "@/entry-server";
+import { defaultSiteContent } from "@/lib/studio-content";
 
 const testAdminEmail = "cms-admin@example.test";
 const testSessionSecret = "test-only-cms-api-session-secret";
@@ -234,7 +237,7 @@ describe("CMS admin page, shared-content, and inbox APIs", () => {
     process.env["SESSION_SECRET"] = testSessionSecret;
 
     const app = express();
-    app.use(express.json());
+    app.use(cmsJsonBodyParser);
     registerCmsRoutes(app, createFakePool());
     server = createServer(app);
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -268,6 +271,7 @@ describe("CMS admin page, shared-content, and inbox APIs", () => {
       headers: adminHeaders,
       body: JSON.stringify({ title: "Our Approach", slug: "Not valid" }),
     });
+
     expect(invalid.status).toBe(400);
 
     const create = await fetch(`${origin}/api/cms/admin/pages`, {
@@ -336,6 +340,76 @@ describe("CMS admin page, shared-content, and inbox APIs", () => {
     expect(removeBuiltIn.status).toBe(404);
     const missingPage = await fetch(`${origin}/api/cms/public/not-a-page`);
     expect(missingPage.status).toBe(404);
+  });
+
+  it("saves, reloads, publicly reads, and server-renders both legal pages", async () => {
+    for (const pageId of ["terms", "privacy-policy"]) {
+      const sectionId = pageId === "terms" ? "terms" : "policy";
+      const heading = `Updated ${pageId}`;
+      const updated = "2 December 2026";
+      const items = `Section|Saved legal copy for ${pageId}.`;
+      const response = await fetch(`${origin}/api/cms/admin/pages/${pageId}`, {
+        method: "PUT",
+        headers: adminHeaders,
+        body: JSON.stringify({
+          sections: [{
+            id: sectionId,
+            type: "text",
+            title: pageId,
+            enabled: true,
+            fields: { heading, updated, items },
+          }],
+        }),
+      });
+
+      expect(response.status).toBe(200);
+      const saved = await response.json() as { sections: Array<{ fields: Record<string, string> }> };
+      expect(saved.sections[0]?.fields).toMatchObject({ heading, updated, items });
+
+      const publicResponse = await fetch(`${origin}/api/cms/public/${pageId}`);
+      expect(publicResponse.status).toBe(200);
+      const publicPage = await publicResponse.json() as { sections: Array<{ fields: Record<string, string> }> };
+      expect(publicPage.sections[0]?.fields).toMatchObject({ heading, updated, items });
+
+      const adminPages = await fetch(`${origin}/api/cms/admin/pages`, { headers: adminHeaders });
+      expect(adminPages.status).toBe(200);
+      const page = (await adminPages.json()).pages.find((entry: { id: string }) => entry.id === pageId);
+      expect(page.sections[0].fields).toMatchObject({ heading, updated, items });
+
+      const serverPage = await renderPage(
+        pageId === "terms" ? "/terms" : "/privacy-policy",
+        defaultSiteContent,
+        { [pageId]: publicPage.sections },
+      );
+      expect(serverPage.markup).toContain(heading);
+      expect(serverPage.markup).toContain(updated);
+      expect(serverPage.markup).toContain(`Saved legal copy for ${pageId}.`);
+    }
+  });
+
+  it("accepts legal text close to the 400 KB page limit and persists it", async () => {
+    const longItems = `Long section|${"x".repeat(390_000)}`;
+    const response = await fetch(`${origin}/api/cms/admin/pages/privacy-policy`, {
+      method: "PUT",
+      headers: adminHeaders,
+      body: JSON.stringify({
+        sections: [{
+          id: "policy",
+          type: "text",
+          title: "Privacy policy",
+          enabled: true,
+          fields: { heading: "Privacy Policy", updated: "2 December 2026", items: longItems },
+        }],
+      }),
+    });
+
+    expect(response.status).toBe(200);
+    const publicResponse = await fetch(`${origin}/api/cms/public/privacy-policy`);
+    expect(publicResponse.status).toBe(200);
+    const publicPage = await publicResponse.json() as {
+      sections: Array<{ fields: Record<string, string> }>;
+    };
+    expect(publicPage.sections[0]?.fields["items"]).toBe(longItems);
   });
 
   it("reads and saves navigation and footer content with validation", async () => {

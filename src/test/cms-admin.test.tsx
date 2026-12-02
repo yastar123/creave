@@ -217,6 +217,7 @@ describe("CMS admin dashboard", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "heading value" }), {
       target: { value: "A new home page heading" },
     });
+
     expect(writes).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(
@@ -239,6 +240,7 @@ describe("CMS admin dashboard", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "headingStart value" }), {
       target: { value: "A different" },
     });
+
     fireEvent.change(screen.getByRole("textbox", { name: "Cover Image value" }), {
       target: { value: "/uploads/work-cover.jpg" },
     });
@@ -256,6 +258,31 @@ describe("CMS admin dashboard", () => {
     expect(screen.getByRole("textbox", { name: "heading value" })).toHaveValue(
       "One studio — adapted to your business",
     );
+  });
+
+  it("loads and saves Privacy Policy fields in the page editor", async () => {
+    const { writes } = setupDashboard();
+
+    await screen.findByRole("heading", { name: "Your site, at a glance." });
+    fireEvent.click(screen.getByRole("button", { name: "Privacy Policy" }));
+    expect(await screen.findByRole("heading", { name: "Privacy Policy" })).toBeInTheDocument();
+
+    const items = screen.getByRole("textbox", { name: "items value" });
+    fireEvent.change(items, { target: { value: "Updated section|Updated privacy text." } });
+    fireEvent.change(screen.getByRole("textbox", { name: "updated value" }), {
+      target: { value: "2 December 2026" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => {
+      const saved = writes.find(({ url }) => url === "/api/cms/admin/pages/privacy-policy");
+      expect(saved).toBeDefined();
+      const sections = saved?.body["sections"] as Array<{ fields: Record<string, string> }>;
+      expect(sections[0]?.fields).toMatchObject({
+        items: "Updated section|Updated privacy text.",
+        updated: "2 December 2026",
+      });
+    });
   });
 
   it("shows image and video upload controls directly in the homepage services section", async () => {
