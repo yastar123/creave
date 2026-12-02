@@ -98,6 +98,16 @@ function prettyFieldName(key: string) {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+function collectionFieldLabel(collection: SiteContentCollection, field: string) {
+  if (collection === "services" && field === "title") {
+    return "Service name in menus, Services list, and contact form";
+  }
+  if (collection === "services" && field === "short") {
+    return "Name on homepage card (use a new line to break)";
+  }
+  return prettyFieldName(field);
+}
+
 function recordLabel(key: SiteContentCollection, record: unknown, index: number) {
   return collectionItemIdentity(key, record) || `Record ${index + 1}`;
 }
@@ -690,6 +700,7 @@ export function CmsCollections() {
           ) : (
             <div className="ca-record-fields">
               {Object.entries(fields).map(([field, value]) => {
+                const fieldLabel = collectionFieldLabel(activeKey, field);
                 const complex = (activeKey === "projects" && field === "gallery") ||
                   (activeKey === "articles" && field === "related") ||
                   (activeKey === "services" && field === "packages");
@@ -702,7 +713,7 @@ export function CmsCollections() {
                 const articleBody = activeKey === "articles" && field === "body";
                 return (
                   <label className={`ca-record-field ${complex || isLineList || isLongText ? "is-wide" : ""}`} key={field}>
-                    <span>{prettyFieldName(field)}{complex && <em>JSON</em>}{isLineList && <em>One item per line</em>}</span>
+                    <span>{fieldLabel}{complex && <em>JSON</em>}{isLineList && <em>One item per line</em>}</span>
                     {articleStatus ? (
                       <select
                         aria-label="Article status"
@@ -761,7 +772,7 @@ export function CmsCollections() {
                       />
                     ) : mediaKind ? (
                       <CmsMediaField
-                        label={prettyFieldName(field)}
+                        label={fieldLabel}
                         kind={mediaKind}
                         onChange={(nextValue) => {
                           setFields((current) => ({ ...current, [field]: nextValue }));
@@ -773,7 +784,7 @@ export function CmsCollections() {
                       />
                     ) : complex || isLineList || isLongText ? (
                       <textarea
-                        aria-label={prettyFieldName(field)}
+                        aria-label={fieldLabel}
                         rows={complex ? 7 : isLongText ? 4 : 3}
                         value={value}
                         onChange={(event) => {
@@ -785,7 +796,7 @@ export function CmsCollections() {
                       />
                     ) : (
                       <input
-                        aria-label={prettyFieldName(field)}
+                        aria-label={fieldLabel}
                         value={value}
                         onChange={(event) => {
                           const nextValue = event.target.value;

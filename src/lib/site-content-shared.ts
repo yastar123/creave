@@ -38,7 +38,7 @@ export const siteContentCollectionSchemas = {
       title: z.string().trim().min(1).max(160),
       to: localPath,
       menuNote: z.string().trim().max(240),
-      short: z.string().trim().min(1).max(300),
+      short: z.string().trim().max(300),
       description: z.string().trim().min(1).max(2000),
       tags: z.array(z.string().trim().min(1).max(120)).max(20),
       detail: z.string().trim().min(1).max(2000),

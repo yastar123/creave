@@ -137,7 +137,7 @@ describe("public navigation and contact form", () => {
       "href",
       "/social-media-management-namibia",
     );
-    expect(within(group).getByRole("link", { name: /Brand Identity & Visual/ })).toHaveAttribute(
+    expect(within(group).getByRole("link", { name: /Visual Brand Identity/ })).toHaveAttribute(
       "href",
       "/brand-identity-namibia",
     );

@@ -60,9 +60,9 @@ function List({ sectionId, eyebrow, title, intro, items, outro }: { sectionId: s
 function BrandIdentity() {
   const whatsappUrl = useConfiguredWhatsapp();
   return <StudioShell darkHeader>
-    <CmsServicePageBlock sectionId="hero" fallbackHeading={<><CmsText sectionId="hero" field="headingStart">Brand identity &</CmsText>{" "}<CmsText sectionId="hero" field="headingAccent">visual systems</CmsText>{" "}<CmsText sectionId="hero" field="headingEnd">for business.</CmsText></>}><section className="inner-hero">
-      <span className="eyebrow"><CmsText sectionId="hero" field="eyebrow">BRAND IDENTITY & VISUAL SYSTEMS IN NAMIBIA</CmsText></span>
-      <h1><CmsText sectionId="hero" field="headingStart">Brand identity &</CmsText><br /><span><CmsText sectionId="hero" field="headingAccent">visual systems</CmsText></span> <CmsText sectionId="hero" field="headingEnd">for business.</CmsText></h1>
+    <CmsServicePageBlock sectionId="hero" fallbackHeading={<><CmsText sectionId="hero" field="headingStart">Visual brand</CmsText>{" "}<CmsText sectionId="hero" field="headingAccent">identity</CmsText>{" "}<CmsText sectionId="hero" field="headingEnd">for business.</CmsText></>}><section className="inner-hero">
+      <span className="eyebrow"><CmsText sectionId="hero" field="eyebrow">VISUAL BRAND IDENTITY IN NAMIBIA</CmsText></span>
+      <h1><CmsText sectionId="hero" field="headingStart">Visual brand</CmsText><br /><span><CmsText sectionId="hero" field="headingAccent">identity</CmsText></span> <CmsText sectionId="hero" field="headingEnd">for business.</CmsText></h1>
       <p><CmsText sectionId="hero" field="body">Crevora helps businesses in Namibia build clear, consistent, and scalable brand identity systems that support long-term growth.</CmsText></p>
       <div className="hero-actions">
         <Button variant="studio" asChild><a href={whatsappUrl} target="_blank" rel="noreferrer"><CmsText sectionId="hero" field="buttonLabel">Request a private discussion</CmsText> <ArrowUpRight /></a></Button>

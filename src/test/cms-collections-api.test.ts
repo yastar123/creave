@@ -106,6 +106,28 @@ describe("CMS collection API", () => {
     expect(storedContent.services[0]?.menuNote).toBe("Saved from the admin API");
   });
 
+  it("allows a blank homepage-card name, falls back to title, and preserves the service route", async () => {
+    const headers = { Cookie: makeAdminCookie(), "Content-Type": "application/json" };
+    const services = structuredClone(defaultSiteContent.services);
+    const brand = services.find((service) => service.to === "/brand-identity-namibia")!;
+    brand.title = "Visual Brand Identity";
+    brand.short = "";
+
+    const saved = await fetch(`${origin}/api/cms/admin/collections/services`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ items: services }),
+    });
+
+    expect(saved.status).toBe(200);
+    expect(storedContent.services.find((service) => service.to === "/brand-identity-namibia"))
+      .toMatchObject({ title: "Visual Brand Identity", short: "", to: "/brand-identity-namibia" });
+    const publicResponse = await fetch(`${origin}/api/cms/public-collections`);
+    const publicContent = await publicResponse.json() as { content: SiteContent };
+    expect(publicContent.content.services.find((service) => service.to === "/brand-identity-namibia"))
+      .toMatchObject({ title: "Visual Brand Identity", short: "", to: "/brand-identity-namibia" });
+  });
+
   it("rejects invalid records and duplicate identifiers", async () => {
     const headers = { Cookie: makeAdminCookie(), "Content-Type": "application/json" };
     const invalid = await fetch(`${origin}/api/cms/admin/collections/articles`, {

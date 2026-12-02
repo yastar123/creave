@@ -165,7 +165,7 @@ Website memberikan satu jalur informasi yang terstruktur, dari positioning, deta
 | Primary navigation | Home, Services (dropdown 4 layanan), About, Contact | Urutan tetap di kode; tidak membaca menu CMS |
 | Services | Membuka dropdown pada hover, focus, atau keyboard; membuka `/services` | CMS navbar + service collection |
 | Social Media Marketing & Branding | `/social-media-management-namibia` | Service collection |
-| Brand Identity & Visual | `/brand-identity-namibia` | Service collection |
+| Visual Brand Identity | `/brand-identity-namibia` | Service collection |
 | Creative Content & Motion | `/creative-visuals-motion-namibia` | Service collection |
 | Web & Digital Solutions | `/web-solutions-namibia` | Service collection |
 | Mobile navigation | Overlay menu dengan urutan Home, Services, About, Contact | Urutan tetap di kode; tidak membaca menu CMS |
@@ -251,7 +251,7 @@ Empat layanan utama didefinisikan sebagai collection CMS:
    - Content planning, management, dan reporting.
    - Paket default klien: Silver Foundation N$9.900/bulan, Gold Growth N$17.900/bulan, dan Platinum Transformation dengan harga atas permintaan.
 
-2. **Brand Identity & Visual**
+2. **Visual Brand Identity**
    - Logo systems.
    - Color palette dan typography.
    - Brand guidelines.
@@ -456,6 +456,7 @@ Perilaku:
 - URL slug harus unik.
 - Payload page dibatasi sekitar 400 KB; body JSON untuk penyimpanan section dapat mencapai batas tersebut, sementara endpoint lain tetap memakai batas body yang lebih kecil.
 - Perubahan disimpan ke PostgreSQL.
+- Pada koleksi Services, `Title` mengatur nama di menu layanan, daftar Services, dan formulir kontak; `Short` mengatur nama kartu homepage dan dapat memakai baris baru. Jika `Short` kosong, kartu memakai `Title`. Copy hero halaman layanan diedit terpisah di Pages editor. Script `scripts/sync-brand-identity-name.ts` hanya mengganti nilai lama yang persis cocok, default-nya dry-run, dan memerlukan backup eksplisit untuk `--apply`.
 
 ### 9.4 Shared globals
 

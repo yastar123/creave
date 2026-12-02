@@ -71,7 +71,7 @@ describe("CMS PostgreSQL content collections", () => {
     expect(await screen.findByRole("heading", { name: "Content collections" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "New" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "Title" }), {
+    fireEvent.change(screen.getByRole("textbox", { name: "Service name in menus, Services list, and contact form" }), {
       target: { value: "New service" },
     });
     fireEvent.change(screen.getByRole("textbox", { name: "To" }), {
@@ -80,7 +80,7 @@ describe("CMS PostgreSQL content collections", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Menu Note" }), {
       target: { value: "A new admin-managed service" },
     });
-    fireEvent.change(screen.getByRole("textbox", { name: "Short" }), {
+    fireEvent.change(screen.getByRole("textbox", { name: "Name on homepage card (use a new line to break)" }), {
       target: { value: "New service" },
     });
     fireEvent.change(screen.getByRole("textbox", { name: "Description" }), {

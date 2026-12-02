@@ -36,6 +36,32 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
+  it("uses the service title in menus and service lists and the short name on homepage cards", async () => {
+    const content = structuredClone(defaultSiteContent);
+    const brandService = content.services.find((service) => service.to === "/brand-identity-namibia")!;
+    brandService.title = "Brand Name in Menus";
+    brandService.short = "Brand Card\nName";
+
+    const home = await renderPage("/", content);
+    const servicesPage = await renderPage("/services", content);
+
+    expect(home.markup).toContain("Brand Name in Menus");
+    expect(home.markup).toContain(">Brand Card</span>");
+    expect(home.markup).toContain(">Name</span>");
+    expect(servicesPage.markup).toContain("Brand Name in Menus");
+    expect(servicesPage.markup).toContain("/brand-identity-namibia");
+  });
+
+  it("falls back to the service title when the homepage card name is empty", async () => {
+    const content = structuredClone(defaultSiteContent);
+    const brandService = content.services.find((service) => service.to === "/brand-identity-namibia")!;
+    brandService.short = "";
+
+    const page = await renderPage("/", content);
+
+    expect(page.markup).toContain(">Visual Brand Identity</span>");
+  });
+
   it("does not match legacy administrator routes", () => {
     const router = createRouter({
       routeTree,
@@ -120,7 +146,7 @@ describe("App routing", () => {
       ["/about", "Building Brands People Trust, Remember, and Choose"],
       ["/contact", "Let’s talk about your brand."],
       ["/social-media-management-namibia", "Social Media Management Services in Namibia"],
-      ["/brand-identity-namibia", "Brand identity & visual systems for business."],
+      ["/brand-identity-namibia", "Visual brand identity for business."],
       [
         "/creative-visuals-motion-namibia",
         "Creative visuals & motion that communicate, not just decorate.",
@@ -177,8 +203,8 @@ describe("App routing", () => {
     expect(page.markup).not.toContain('data-section-id="approach"');
     expect(page.markup).toContain('class="visually-hidden"');
     expect(page.markup.match(/<h1\b/g)).toHaveLength(1);
-    expect(page.markup).toContain("Brand identity &amp;");
-    expect(page.markup).toContain("visual systems");
+    expect(page.markup).toContain("Visual brand");
+    expect(page.markup).toContain("identity");
     expect(page.markup).toContain("for business.");
   });
 

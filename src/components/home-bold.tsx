@@ -123,7 +123,7 @@ export function BoldServices() {
                 : <ServiceVideo src={visual.video} label={visual.label} paused={paused} />}
             <span className="hv-scard-arrow" aria-hidden="true"><ArrowUpRight size={18} /></span>
           </div>
-          <div className="hv-scard-body"><span className="hv-scard-num">0{i + 1}</span><h3>{s.short.split('\n').map((line, n) => <span key={n}>{line}</span>)}</h3></div>
+          <div className="hv-scard-body"><span className="hv-scard-num">0{i + 1}</span><h3>{(s.short.trim() || s.title).split('\n').map((line, n) => <span key={n}>{line}</span>)}</h3></div>
         </Link>;
       })}
     </div>)}</div>
