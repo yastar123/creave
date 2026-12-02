@@ -35,6 +35,17 @@ void router.load().then(
       <StrictMode>
         <RouterProvider router={router} />
       </StrictMode>,
+      {
+        onCaughtError: (error, info) => {
+          console.error("[CREVORA] React caught a render error.", error, info.componentStack);
+        },
+        onUncaughtError: (error, info) => {
+          console.error("[CREVORA] React encountered an uncaught render error.", error, info.componentStack);
+        },
+        onRecoverableError: (error, info) => {
+          console.error("[CREVORA] React recovered from a hydration/render error.", error, info.componentStack);
+        },
+      },
     );
   },
   (error: unknown) => {

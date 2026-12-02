@@ -986,9 +986,11 @@ a:hover > .roll, a:focus-visible > .roll { transform: translateY(-100%); }
 .motion-heading.motion-heading,
 main section h2.motion-heading.reveal,
 .reveal h2.motion-heading { clip-path: none; transform: none; opacity: 1; transition: none; }
-.motion-heading .motion-word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .12em .04em .22em; margin: -.12em -.04em -.22em; font: inherit; color: inherit; }
-.motion-heading .motion-word { display: inline-block; font: inherit; color: inherit; transform: translate3d(0, 115%, 0) rotate(3deg); transform-origin: left bottom; opacity: 0; transition: transform .95s var(--ease-out) var(--word-delay, 0ms), opacity .55s var(--ease-out) var(--word-delay, 0ms); }
-.motion-heading.is-typeset-visible .motion-word { transform: none; opacity: 1; }
+.motion-heading.is-typeset-visible { animation: heading-typeset-in .75s var(--ease-out) both; }
+@keyframes heading-typeset-in {
+  from { transform: translate3d(0, 12px, 0); opacity: .78; }
+  to { transform: none; opacity: 1; }
+}
 .hero-line:nth-child(3) > span { animation-delay: .38s; }
 .hero-bottom { animation: welcome-in .9s .7s var(--ease-out) both; }
 .is-intro .hero-bottom { animation-play-state: paused; }
@@ -1016,7 +1018,7 @@ a:hover > .roll::after, a:focus-visible > .roll::after { transform: translateY(0
   .services-menu-list li:hover { transform: translateX(5px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .motion-heading .motion-word { transform: none !important; opacity: 1 !important; }
+  .motion-heading.is-typeset-visible { animation: none !important; }
   .img-reveal { clip-path: none !important; }
   .img-reveal img { scale: 1 !important; }
   .roll-label, .roll::after { transition: none; }

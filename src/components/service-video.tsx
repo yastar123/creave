@@ -11,6 +11,7 @@ export function ServiceVideo({ src, label, paused, poster }: { src: string; labe
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
+    video.muted = true;
     const loader = new IntersectionObserver(([entry]) => {
       if (entry?.isIntersecting) {
         setLoaded(true);
@@ -36,5 +37,5 @@ export function ServiceVideo({ src, label, paused, poster }: { src: string; labe
   }, [loaded, visible, paused]);
 
   if (failed && poster) return <SiteImage src={poster} alt="" loading="lazy" />;
-  return <video ref={ref} src={loaded ? src : undefined} poster={poster} onError={() => setFailed(true)} muted loop playsInline preload="metadata" aria-label={label} />;
+  return <video ref={ref} src={loaded ? src : undefined} poster={poster} onError={() => setFailed(true)} loop playsInline preload="metadata" aria-label={label} />;
 }
