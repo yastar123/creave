@@ -8,6 +8,7 @@ export const getRouter = (
   siteContent: SiteContent,
   initialUrl?: string,
   cmsPageSections: Record<string, CmsSection[]> = {},
+  adminPath = "/lumberjack",
 ) => {
   const queryClient = new QueryClient();
   for (const [pageId, sections] of Object.entries(cmsPageSections)) {
@@ -18,13 +19,11 @@ export const getRouter = (
       sections,
     });
   }
-  const history = initialUrl
-    ? createMemoryHistory({ initialEntries: [initialUrl] })
-    : undefined;
+  const history = initialUrl ? createMemoryHistory({ initialEntries: [initialUrl] }) : undefined;
 
   const router = createRouter({
     routeTree,
-    context: { queryClient, siteContent },
+    context: { queryClient, siteContent, adminPath },
     ...(history ? { history } : {}),
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,

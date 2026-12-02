@@ -19,6 +19,7 @@ import {
   registerCmsRoutes,
 } from "./cms";
 import { registerAuthRoutes } from "./auth";
+import { getConfiguredAdminPath } from "./admin-path";
 import { registerCmsMediaRoutes } from "./media";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -40,6 +41,7 @@ type PageRenderer = {
     url: string,
     content: SiteContent,
     cmsPageSections: RenderedPage["cmsPageSections"],
+    adminPath: string,
   ) => Promise<RenderedPage>;
 };
 let productionRenderer: Promise<PageRenderer> | undefined;
@@ -48,10 +50,10 @@ app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "12kb" }));
 
-registerAuthRoutes(app);
+registerAuthRoutes(app, pool);
 registerCmsRoutes(app, pool);
 const mediaDirectory = path.join(projectRoot, "public", "uploads");
-registerCmsMediaRoutes(app, mediaDirectory);
+registerCmsMediaRoutes(app, mediaDirectory, pool);
 app.use("/uploads", express.static(mediaDirectory, { immutable: true, maxAge: "1y" }));
 
 const contactSchema = z.object({
@@ -129,6 +131,7 @@ app.post("/api/contact", contactLimiter, async (request, response) => {
 });
 
 async function startServer() {
+  getConfiguredAdminPath();
   await pool.query("SELECT 1");
 
   if (isProduction) {
@@ -156,6 +159,16 @@ async function startServer() {
       return;
     }
 
+    const adminPath = getConfiguredAdminPath();
+    const pathname = new URL(request.originalUrl, "http://localhost").pathname;
+    if (["/admin", "/login", "/sign-in"].includes(pathname)) {
+      response.status(404).type("text").send("Page not found.");
+      return;
+    }
+    if (pathname === adminPath) {
+      response.setHeader("X-Robots-Tag", "noindex, nofollow");
+    }
+
     try {
       const sourceHtml = await readFile(
         path.join(isProduction ? clientDirectory : projectRoot, "index.html"),
@@ -165,8 +178,8 @@ async function startServer() {
         ? await viteServerForShutdown.transformIndexHtml(request.originalUrl, sourceHtml)
         : sourceHtml;
       const page = await renderReactPage(request.originalUrl);
-      const html = injectRenderedPage(template, page);
-      response.status(200).type("html").send(html);
+      const html = injectRenderedPage(template, page, pathname === adminPath);
+      response.status(page.status).type("html").send(html);
     } catch (error) {
       if (viteServerForShutdown && error instanceof Error) {
         viteServerForShutdown.ssrFixStacktrace(error);
@@ -230,7 +243,7 @@ async function renderReactPage(url: string): Promise<RenderedPage> {
     loadSiteContent(pool, true),
     cmsPageSectionsPromise,
   ]);
-  return renderer.renderPage(url, content, cmsPageSections);
+  return renderer.renderPage(url, content, cmsPageSections, getConfiguredAdminPath());
 }
 
 async function loadPageRenderer(): Promise<PageRenderer> {
@@ -243,7 +256,7 @@ async function loadPageRenderer(): Promise<PageRenderer> {
   return productionRenderer;
 }
 
-function injectRenderedPage(template: string, page: RenderedPage): string {
+function injectRenderedPage(template: string, page: RenderedPage, isAdminPage = false): string {
   const title = page.head.meta.find((entry) => entry.title)?.title;
   const titleMarkup = title ? `<title>${escapeHtml(title)}</title>` : "";
   const metaMarkup = page.head.meta
@@ -288,11 +301,16 @@ function injectRenderedPage(template: string, page: RenderedPage): string {
     return escapes[character] ?? character;
   });
   const cmsPageSectionsBootstrap = `<script id="crevora-cms-page-sections" type="application/json">${serializedCmsPageSections}</script>`;
+  const adminPathBootstrap = `<script id="crevora-admin-path" type="application/json">${JSON.stringify(page.adminPath)}</script>`;
+
+  const adminMeta = isAdminPage
+    ? '<meta name="robots" content="noindex, nofollow" data-route-meta="true">'
+    : "";
 
   return pageHtml
     .replace(/<title>[\s\S]*?<\/title>/i, titleMarkup || "<title>CREVORA — Creative with purpose</title>")
-    .replace("</head>", `${metaMarkup}${scriptsMarkup}</head>`)
-    .replace(/<\/body>/i, `${contentBootstrap}${cmsPageSectionsBootstrap}</body>`);
+    .replace("</head>", `${adminMeta}${metaMarkup}${scriptsMarkup}</head>`)
+    .replace(/<\/body>/i, `${contentBootstrap}${cmsPageSectionsBootstrap}${adminPathBootstrap}</body>`);
 }
 
 function escapeHtml(value: string): string {

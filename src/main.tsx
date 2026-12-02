@@ -20,9 +20,13 @@ const siteContent = contentElement?.textContent
   : defaultSiteContent;
 const cmsPageSectionsElement = document.getElementById("crevora-cms-page-sections");
 const cmsPageSections = cmsPageSectionsElement?.textContent
-  ? JSON.parse(cmsPageSectionsElement.textContent) as Record<string, CmsSection[]>
+  ? (JSON.parse(cmsPageSectionsElement.textContent) as Record<string, CmsSection[]>)
   : {};
-const router = getRouter(siteContent, undefined, cmsPageSections);
+const adminPathElement = document.getElementById("crevora-admin-path");
+const adminPath = adminPathElement?.textContent
+  ? (JSON.parse(adminPathElement.textContent) as string)
+  : "/lumberjack";
+const router = getRouter(siteContent, undefined, cmsPageSections, adminPath);
 
 void router.load().then(
   () => {

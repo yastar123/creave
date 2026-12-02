@@ -22,19 +22,62 @@ function getH1Text(markup: string) {
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
   it("matches a page for / instead of falling back to not found", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient(), siteContent: defaultSiteContent } });
+    const router = createRouter({
+      routeTree,
+      context: {
+        queryClient: new QueryClient(),
+        siteContent: defaultSiteContent,
+        adminPath: "/lumberjack",
+      },
+    });
 
     const matches = router.matchRoutes("/");
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
-  it("matches the administrator login route at /login", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient(), siteContent: defaultSiteContent } });
+  it("does not match legacy administrator routes", () => {
+    const router = createRouter({
+      routeTree,
+      context: {
+        queryClient: new QueryClient(),
+        siteContent: defaultSiteContent,
+        adminPath: "/lumberjack",
+      },
+    });
+    for (const legacyPath of ["/admin", "/login", "/sign-in"]) {
+      expect(router.matchRoutes(legacyPath).at(-1)?.routeId).not.toBe("/admin");
+      expect(router.matchRoutes(legacyPath).at(-1)?.routeId).toBe("/$");
+    }
+  });
 
-    const matches = router.matchRoutes("/login");
+  it("matches an alternate admin path with the splat route", () => {
+    const router = createRouter({
+      routeTree,
+      context: {
+        queryClient: new QueryClient(),
+        siteContent: defaultSiteContent,
+        adminPath: "/studio-portal",
+      },
+    });
 
-    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(router.matchRoutes("/studio-portal").at(-1)?.routeId).toBe("/$");
+  });
+
+  it("server-renders the admin screen at its configured path", async () => {
+    const page = await renderPage("/studio-portal", defaultSiteContent, {}, "/studio-portal");
+
+    expect(page.markup).toContain("Checking your access");
+    expect(page.markup).not.toContain("Error 404");
+    expect(page.status).toBe(200);
+  });
+
+  it("returns a 404 status for legacy admin routes in SSR", async () => {
+    for (const legacyPath of ["/admin", "/login", "/sign-in"]) {
+      const page = await renderPage(legacyPath, defaultSiteContent, {}, "/lumberjack");
+      expect(page.status).toBe(404);
+      expect(page.markup).not.toContain("Checking your access");
+    }
   });
 
   it("server-renders direct routes with their page metadata", async () => {
@@ -55,7 +98,9 @@ describe("App routing", () => {
     expect(page.markup).not.toContain('class="work-section');
     expect(page.markup).toContain('class="hv-home-contact hv-light"');
     expect(page.markup).toContain('href="/contact"');
-    expect(page.markup).not.toMatch(/href="\/(?:work(?:\/|")|journal(?:\/|")|social-media-portfolio)/);
+    expect(page.markup).not.toMatch(
+      /href="\/(?:work(?:\/|")|journal(?:\/|")|social-media-portfolio)/,
+    );
   });
 
   it("preserves the homepage hero copy and its existing CMS-capable media slot", async () => {
@@ -65,7 +110,7 @@ describe("App routing", () => {
     expect(page.markup).toContain("Building brands people trust, remember, and choose.");
     expect(page.markup).toContain("Social media &amp; high-conversion websites");
     expect(page.markup).toContain("We engineer high-performance social media strategies");
-    expect(page.markup).toContain("class=\"hv-hero-cover\"");
+    expect(page.markup).toContain('class="hv-hero-cover"');
   });
 
   it("preserves the exact h1 copy on every homepage and inner-page hero", async () => {
@@ -76,7 +121,10 @@ describe("App routing", () => {
       ["/contact", "Let’s talk about your brand."],
       ["/social-media-management-namibia", "Social Media Management Services in Namibia"],
       ["/brand-identity-namibia", "Brand identity & visual systems for business."],
-      ["/creative-visuals-motion-namibia", "Creative visuals & motion that communicate, not just decorate."],
+      [
+        "/creative-visuals-motion-namibia",
+        "Creative visuals & motion that communicate, not just decorate.",
+      ],
       ["/web-solutions-namibia", "Business Website Design & Development in Namibia"],
     ]);
 
@@ -89,7 +137,9 @@ describe("App routing", () => {
 
   it("renders one centered homepage contact CTA before the footer", async () => {
     const page = await renderPage("/", defaultSiteContent);
-    const cta = page.markup.match(/<section class="hv-home-contact[^"]*"[^>]*>[\s\S]*?<\/section>/)?.[0];
+    const cta = page.markup.match(
+      /<section class="hv-home-contact[^"]*"[^>]*>[\s\S]*?<\/section>/,
+    )?.[0];
 
     expect(cta).toContain("Have a project in mind?");
     expect(cta).toContain("Contact us");
@@ -113,8 +163,10 @@ describe("App routing", () => {
   });
 
   it("SSR omits disabled service sections and keeps one accessible h1 when only intro is enabled", async () => {
-    const sections = getCmsPageDefaultSections("brand-identity")
-      .map((section) => ({ ...section, enabled: section.id === "intro" }));
+    const sections = getCmsPageDefaultSections("brand-identity").map((section) => ({
+      ...section,
+      enabled: section.id === "intro",
+    }));
     const page = await renderPage("/brand-identity-namibia", defaultSiteContent, {
       "brand-identity": sections,
     });
@@ -175,8 +227,9 @@ describe("App routing", () => {
         name: "robots",
         content: "noindex, nofollow",
       });
-      expect(page.markup).not.toMatch(/href="\/(?:work(?:\/|")|journal(?:\/|")|social-media-portfolio)/);
+      expect(page.markup).not.toMatch(
+        /href="\/(?:work(?:\/|")|journal(?:\/|")|social-media-portfolio)/,
+      );
     }
   });
-
 });

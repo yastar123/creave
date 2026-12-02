@@ -19,7 +19,10 @@ function NotFoundComponent() {
     <main className="status-page">
       <span className="eyebrow">Error 404</span>
       <h1>This page took a different direction.</h1>
-      <p>The page you’re looking for doesn’t exist or has moved. Here are a few good places to start instead.</p>
+      <p>
+        The page you’re looking for doesn’t exist or has moved. Here are a few good places to start
+        instead.
+      </p>
       <nav className="status-links" aria-label="Helpful links">
         <Link to="/">Home</Link>
         <Link to="/services">Services</Link>
@@ -27,7 +30,9 @@ function NotFoundComponent() {
         <Link to="/about">About</Link>
         {HIDDEN_ROUTE_LINKS_ENABLED && <Link to="/journal">Journal</Link>}
       </nav>
-      <Link to="/contact" className="status-cta">Start a conversation</Link>
+      <Link to="/contact" className="status-cta">
+        Start a conversation
+      </Link>
     </main>
   );
 }
@@ -73,6 +78,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   siteContent: SiteContent;
+  adminPath: string;
 }>()({
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

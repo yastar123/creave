@@ -152,8 +152,7 @@ Website memberikan satu jalur informasi yang terstruktur, dari positioning, deta
 | `/terms` | Terms of service | Aktif |
 | `/pages/:slug` | Custom CMS page placeholder/route | Terbatas pada baseline |
 | `/maintenance` | Maintenance state | Aktif |
-| `/login`, `/sign-in` | Admin sign-in route | Aktif |
-| `/admin` | CMS dashboard | Protected |
+| `/lumberjack` | Login dan dashboard CMS default; dapat dipindah melalui `ADMIN_PATH` | Protected |
 
 ### 6.1 Inventaris menu dan navigasi lengkap
 
@@ -412,6 +411,9 @@ Perilaku:
 - Admin login menerima email dan password.
 - Kredensial efektif berasal dari `CMS_ADMIN_EMAIL` dan `CMS_ADMIN_PASSWORD`.
 - Legacy `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dipakai hanya sebagai fallback.
+- `ADMIN_PATH` mengubah URL login/dashboard dari default `/lumberjack`. Hanya huruf kecil, angka, dan `-` (3–40 karakter); route publik dan `/api` dilarang. `/admin`, `/login`, dan `/sign-in` mengembalikan 404.
+- Password dashboard disimpan sebagai hash scrypt; password environment hanya berlaku sebagai bootstrap sebelum hash disimpan.
+- Perubahan password menaikkan `session_version` sehingga seluruh sesi lama ditolak.
 - `SESSION_SECRET` digunakan untuk sign HMAC JWT.
 - Session lifetime 8 jam.
 - Cookie:
@@ -520,9 +522,10 @@ Validasi collection:
 |---|---|---:|---|---|---|
 | GET | `/api/health` | Publik | Tidak ada | `200` `{ ok, database }` | `503` database unavailable |
 | POST | `/api/contact` | Publik + rate limit | `{ name, company, email, phone, interest, message, whatsappOk, privacyConsent, honeypot }` | `201 { ok: true }`; honeypot `202` | `400`, `503`, `429` |
-| POST | `/api/auth/login` | Publik + rate limit | `{ email, password }` | `200 { authenticated, email }` + cookie | `400`, `401`, `503`, `429` |
-| GET | `/api/auth/session` | Cookie | Tidak ada | `{ authenticated, email? }` | Tetap mengembalikan `{ authenticated:false }` |
+| POST | `/api/auth/login` | Publik + rate limit | `{ email, password }` | `200 { authenticated, email, adminPath }` + cookie | `400`, `401`, `503`, `429` |
+| GET | `/api/auth/session` | Cookie | Tidak ada | `{ authenticated, email?, adminPath }` | Tetap mengembalikan `{ authenticated:false, adminPath }` |
 | POST | `/api/auth/logout` | Publik | Tidak ada | `200 { authenticated:false }` | Tidak ada |
+| POST | `/api/cms/admin/password` | Admin + rate limit | `{ currentPassword, newPassword }` | `200 { ok:true }`; sesi saat ini diperbarui | `400`, `401`, `429` |
 | GET | `/api/cms/public-collections` | Publik | Tidak ada | `{ content }` | Database/server error |
 | GET | `/api/cms/public/:pageId` | Publik | `pageId` atau custom route | `{ page, sections }` | `404` jika page tidak ada |
 | GET | `/api/cms/public-globals` | Publik | Tidak ada | `{ globals }` | Database/server error |
@@ -600,8 +603,11 @@ Database default memakai schema `public`. Semua tabel menggunakan `IF NOT EXISTS
 ### 11.3 `cms_admins`
 
 - `email`: VARCHAR(255), primary key.
+- `password_hash`: hash scrypt dengan salt acak; password plaintext tidak disimpan.
+- `session_version`: integer yang dinaikkan saat password diubah atau direset.
+- `password_changed_at`: TIMESTAMPTZ.
 - `created_at`: TIMESTAMPTZ.
-- Tabel merupakan allowlist data email, sedangkan password dan session secret tetap berasal dari environment.
+- Tabel menyimpan identitas admin dan state password/sesi; password env hanya dipakai sebagai bootstrap.
 
 ### 11.4 `cms_pages`
 
@@ -828,6 +834,7 @@ Target awal yang direkomendasikan:
 - `DATABASE_URL`
 - `CMS_ADMIN_EMAIL`
 - `CMS_ADMIN_PASSWORD`
+- `ADMIN_PATH`, optional, default `/lumberjack`
 - `SESSION_SECRET`
 - `PORT`, default 5000
 - `NODE_ENV`
@@ -837,6 +844,8 @@ Target awal yang direkomendasikan:
 
 Variabel legacy `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dapat dipakai hanya untuk kompatibilitas lama.
 `SESSION_SECRET` minimal direkomendasikan sebagai random secret kuat dan tidak boleh disalin ke client. Perubahan secret menyebabkan session aktif lama menjadi tidak valid dan admin harus login lagi.
+
+Reset password darurat tidak tersedia melalui email atau UI publik. Jalankan `npx tsx scripts/reset-admin-password.ts` secara interaktif. Script menerima password hanya lewat prompt tersembunyi, menolak password kurang dari 12 atau lebih dari 128 karakter, dan menolak reset production kecuali `NODE_ENV=production`, `DB_PUSH_TARGET=production`, dan `DB_PUSH_CONFIRM_PRODUCTION=YES` diset.
 
 ### 19.1.1 Batas dan mode runtime
 

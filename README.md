@@ -9,7 +9,7 @@ CREVORA is a React website served by Express. PostgreSQL stores contact enquirie
 
 ## Run on a VPS
 
-1. Copy `.env.example` to `.env` or set the same variables in your process manager. Configure `DATABASE_URL`, `CMS_ADMIN_EMAIL`, `CMS_ADMIN_PASSWORD`, and a long random `SESSION_SECRET`. Keep these values private.
+1. Copy `.env.example` to `.env` or set the same variables in your process manager. Configure `DATABASE_URL`, `CMS_ADMIN_EMAIL`, `CMS_ADMIN_PASSWORD`, and a long random `SESSION_SECRET`. Keep these values private. Optionally set `ADMIN_PATH` to a unique path such as `/lumberjack`.
 2. Install dependencies and build the production app:
 
    ```sh
@@ -37,11 +37,12 @@ CREVORA is a React website served by Express. PostgreSQL stores contact enquirie
 
 ## Admin login
 
-Use the email and password in `CMS_ADMIN_EMAIL` and `CMS_ADMIN_PASSWORD`. Older deployments may still use `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the `CMS_ADMIN_*` settings take priority if both sets are present. Restart the app service after changing its environment.
+Use the email and initial password in `CMS_ADMIN_EMAIL` and `CMS_ADMIN_PASSWORD`. After the first successful login, the password is stored as a salted scrypt hash in PostgreSQL and can be changed from the dashboard. Older deployments may still use `ADMIN_EMAIL` and `ADMIN_PASSWORD` for initial bootstrap; the `CMS_ADMIN_*` settings take priority if both sets are present. The dashboard path defaults to `/lumberjack`; set `ADMIN_PATH` to change it. `/admin`, `/login`, and `/sign-in` return 404.
 
 - A “not configured” response means one or more admin settings or `SESSION_SECRET` are missing from the running service.
-- An “incorrect” response means the submitted credentials do not match the effective settings. Check whether old `ADMIN_*` values are still set only if `CMS_ADMIN_*` is absent; verify the process manager's environment, not just the shell's `.env`.
+- An “incorrect” response means the submitted credentials do not match the current database password (or, before the first login, the effective bootstrap settings). Verify the process manager's environment, not just the shell's `.env`.
 - If the `SESSION_SECRET` changes, sign in again so the browser receives a new session.
+- For emergency password reset, run `npx tsx scripts/reset-admin-password.ts` interactively. The script never accepts a password argument and prompts for hidden input. Password changes and emergency resets invalidate all active sessions.
 
 ## Development on Replit or locally
 
@@ -68,6 +69,6 @@ npm test
 npm run lint
 ```
 
-The CMS at `/admin` manages page sections, custom pages, shared navigation and footer content, and public-site collections. Contact enquiries submitted through the website appear in the admin inbox. The contact form saves an enquiry only after the visitor agrees to the privacy notice. The database schema is documented in `server/schema.sql`.
+ Contact enquiries submitted through the website appear in the admin inbox. The contact form saves an enquiry only after the visitor agrees to the privacy notice. The database schema is documented in `server/schema.sql`.
 
 The admin media library accepts JPG, PNG, GIF, WebP, AVIF, MP4, and WebM files up to 100 MB. Uploads are stored in `public/uploads/` and served from `/uploads/`; back up this directory with the database when moving or restoring the site. The directory is intentionally excluded from Git.

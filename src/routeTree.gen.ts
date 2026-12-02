@@ -10,17 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BrandIdentityNamibiaRouteImport } from './routes/brand-identity-namibia'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CreativeVisualsMotionNamibiaRouteImport } from './routes/creative-visuals-motion-namibia'
 import { Route as JournalRouteImport } from './routes/journal'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ServicesRouteImport } from './routes/services'
-import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SocialMediaManagementNamibiaRouteImport } from './routes/social-media-management-namibia'
 import { Route as SocialMediaPortfolioRouteImport } from './routes/social-media-portfolio'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -35,14 +33,14 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BrandIdentityNamibiaRoute = BrandIdentityNamibiaRouteImport.update({
@@ -66,11 +64,6 @@ const JournalRoute = JournalRouteImport.update({
   path: '/journal',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MaintenanceRoute = MaintenanceRouteImport.update({
   id: '/maintenance',
   path: '/maintenance',
@@ -84,11 +77,6 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignInRoute = SignInRouteImport.update({
-  id: '/sign-in',
-  path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SocialMediaManagementNamibiaRoute =
@@ -135,17 +123,15 @@ const WorkSlugRoute = WorkSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
   '/brand-identity-namibia': typeof BrandIdentityNamibiaRoute
   '/contact': typeof ContactRoute
   '/creative-visuals-motion-namibia': typeof CreativeVisualsMotionNamibiaRoute
   '/journal': typeof JournalRoute
-  '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/services': typeof ServicesRoute
-  '/sign-in': typeof SignInRoute
   '/social-media-management-namibia': typeof SocialMediaManagementNamibiaRoute
   '/social-media-portfolio': typeof SocialMediaPortfolioRoute
   '/terms': typeof TermsRoute
@@ -157,17 +143,15 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
   '/brand-identity-namibia': typeof BrandIdentityNamibiaRoute
   '/contact': typeof ContactRoute
   '/creative-visuals-motion-namibia': typeof CreativeVisualsMotionNamibiaRoute
   '/journal': typeof JournalRoute
-  '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/services': typeof ServicesRoute
-  '/sign-in': typeof SignInRoute
   '/social-media-management-namibia': typeof SocialMediaManagementNamibiaRoute
   '/social-media-portfolio': typeof SocialMediaPortfolioRoute
   '/terms': typeof TermsRoute
@@ -180,17 +164,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
   '/brand-identity-namibia': typeof BrandIdentityNamibiaRoute
   '/contact': typeof ContactRoute
   '/creative-visuals-motion-namibia': typeof CreativeVisualsMotionNamibiaRoute
   '/journal': typeof JournalRoute
-  '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/services': typeof ServicesRoute
-  '/sign-in': typeof SignInRoute
   '/social-media-management-namibia': typeof SocialMediaManagementNamibiaRoute
   '/social-media-portfolio': typeof SocialMediaPortfolioRoute
   '/terms': typeof TermsRoute
@@ -204,17 +186,15 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
     | '/about'
-    | '/admin'
     | '/brand-identity-namibia'
     | '/contact'
     | '/creative-visuals-motion-namibia'
     | '/journal'
-    | '/login'
     | '/maintenance'
     | '/privacy-policy'
     | '/services'
-    | '/sign-in'
     | '/social-media-management-namibia'
     | '/social-media-portfolio'
     | '/terms'
@@ -226,17 +206,15 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
     | '/about'
-    | '/admin'
     | '/brand-identity-namibia'
     | '/contact'
     | '/creative-visuals-motion-namibia'
     | '/journal'
-    | '/login'
     | '/maintenance'
     | '/privacy-policy'
     | '/services'
-    | '/sign-in'
     | '/social-media-management-namibia'
     | '/social-media-portfolio'
     | '/terms'
@@ -248,17 +226,15 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$'
     | '/about'
-    | '/admin'
     | '/brand-identity-namibia'
     | '/contact'
     | '/creative-visuals-motion-namibia'
     | '/journal'
-    | '/login'
     | '/maintenance'
     | '/privacy-policy'
     | '/services'
-    | '/sign-in'
     | '/social-media-management-namibia'
     | '/social-media-portfolio'
     | '/terms'
@@ -271,17 +247,15 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   AboutRoute: typeof AboutRoute
-  AdminRoute: typeof AdminRoute
   BrandIdentityNamibiaRoute: typeof BrandIdentityNamibiaRoute
   ContactRoute: typeof ContactRoute
   CreativeVisualsMotionNamibiaRoute: typeof CreativeVisualsMotionNamibiaRoute
   JournalRoute: typeof JournalRoute
-  LoginRoute: typeof LoginRoute
   MaintenanceRoute: typeof MaintenanceRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ServicesRoute: typeof ServicesRoute
-  SignInRoute: typeof SignInRoute
   SocialMediaManagementNamibiaRoute: typeof SocialMediaManagementNamibiaRoute
   SocialMediaPortfolioRoute: typeof SocialMediaPortfolioRoute
   TermsRoute: typeof TermsRoute
@@ -301,18 +275,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/about': {
       id: '/about'
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/brand-identity-namibia': {
@@ -343,13 +317,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JournalRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/maintenance': {
       id: '/maintenance'
       path: '/maintenance'
@@ -369,13 +336,6 @@ declare module '@tanstack/react-router' {
       path: '/services'
       fullPath: '/services'
       preLoaderRoute: typeof ServicesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in': {
-      id: '/sign-in'
-      path: '/sign-in'
-      fullPath: '/sign-in'
-      preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/social-media-management-namibia': {
@@ -439,17 +399,15 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   AboutRoute: AboutRoute,
-  AdminRoute: AdminRoute,
   BrandIdentityNamibiaRoute: BrandIdentityNamibiaRoute,
   ContactRoute: ContactRoute,
   CreativeVisualsMotionNamibiaRoute: CreativeVisualsMotionNamibiaRoute,
   JournalRoute: JournalRoute,
-  LoginRoute: LoginRoute,
   MaintenanceRoute: MaintenanceRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ServicesRoute: ServicesRoute,
-  SignInRoute: SignInRoute,
   SocialMediaManagementNamibiaRoute: SocialMediaManagementNamibiaRoute,
   SocialMediaPortfolioRoute: SocialMediaPortfolioRoute,
   TermsRoute: TermsRoute,

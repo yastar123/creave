@@ -25,6 +25,8 @@ export type RenderedPage = {
   markup: string;
   siteContent: SiteContent;
   cmsPageSections: Record<string, CmsSection[]>;
+  adminPath: string;
+  status: number;
   head: {
     meta: RouteMetaEntry[];
     scripts: RouteScriptEntry[];
@@ -35,14 +37,13 @@ export async function renderPage(
   url: string,
   siteContent: SiteContent,
   cmsPageSections: Record<string, CmsSection[]> = {},
+  adminPath = "/lumberjack",
 ): Promise<RenderedPage> {
-  const router = getRouter(siteContent, url, cmsPageSections);
+  const router = getRouter(siteContent, url, cmsPageSections, adminPath);
   await router.load();
 
   const currentMatch = router.state.matches.at(-1);
-  const route = (currentMatch
-    ? router.routesById[currentMatch.routeId]
-    : undefined) as unknown as {
+  const route = (currentMatch ? router.routesById[currentMatch.routeId] : undefined) as unknown as {
     options?: {
       head?: (context: { loaderData: unknown }) => {
         meta?: RouteMetaEntry[];
@@ -56,6 +57,13 @@ export async function renderPage(
     markup: renderToString(createElement(RouterProvider, { router })),
     siteContent,
     cmsPageSections,
+    adminPath,
+    status: (() => {
+      const pathname = new URL(url, "http://localhost").pathname;
+      if (["/admin", "/login", "/sign-in"].includes(pathname)) return 404;
+      if (currentMatch?.routeId === "/$" && pathname !== adminPath) return 404;
+      return 200;
+    })(),
     head: {
       meta: routeHead?.meta ?? [],
       scripts: routeHead?.scripts ?? [],
