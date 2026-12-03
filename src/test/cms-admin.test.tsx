@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CmsDashboard } from "@/components/cms-admin";
 import type { CmsInquiry, CmsPageRecord } from "@/lib/cms-client";
-import { getCmsPageDefaultSections } from "@/lib/cms-page-defaults";
+import { getCmsPageDefaultSections, mergeCmsPageSections } from "@/lib/cms-page-defaults";
 import { cmsPages, defaultCmsGlobals } from "@/lib/cms-shared";
 import { defaultSiteContent } from "@/lib/studio-content";
 
@@ -412,6 +412,39 @@ describe("CMS admin dashboard", () => {
       )).toBe(true),
       { timeout: 3000 },
     );
+  }, 15_000);
+
+  it("keeps an intentionally empty heading field through save and reload", async () => {
+    const { writes } = setupDashboard();
+    await screen.findByRole("heading", { name: "Your site, at a glance." });
+
+    fireEvent.click(screen.getByRole("button", { name: /Brand Identity/ }));
+    await screen.findByRole("heading", { name: "Brand Identity" });
+    const coverageToggle = screen.getAllByRole("button", { name: /What this service covers/ })
+      .find((button) => button.hasAttribute("aria-expanded"));
+    expect(coverageToggle).toBeDefined();
+    fireEvent.click(coverageToggle!);
+
+    const connector = await screen.findByRole("textbox", { name: "headingMiddle value" });
+    expect(connector).toHaveValue("");
+    expect(screen.getAllByText("Kosongkan untuk menyembunyikan teks ini").length).toBeGreaterThan(0);
+    fireEvent.change(connector, { target: { value: "your" } });
+    fireEvent.change(connector, { target: { value: "" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "headingStart value" }), {
+      target: { value: "Edited coverage heading" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    let savedSections: CmsPageRecord["sections"] = [];
+    await waitFor(() => {
+      const saved = writes.find(({ url }) => url === "/api/cms/admin/pages/brand-identity");
+      expect(saved).toBeDefined();
+      savedSections = saved?.body["sections"] as CmsPageRecord["sections"];
+      expect(savedSections.find((section) => section.id === "coverage")?.fields["headingMiddle"]).toBe("");
+    });
+
+    const reloaded = mergeCmsPageSections("brand-identity", savedSections);
+    expect(reloaded.find((section) => section.id === "coverage")?.fields["headingMiddle"]).toBe("");
   }, 15_000);
 
   it("creates, renames, and deletes a custom page from the page menu", async () => {

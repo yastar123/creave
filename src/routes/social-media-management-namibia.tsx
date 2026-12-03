@@ -91,13 +91,13 @@ function Social() {
     <CmsServicePageBlock sectionId="approach"><section className="approach-section">
       <div className="approach-copy reveal">
         <span className="eyebrow"><CmsText sectionId="approach" field="eyebrow">Social Media 360°</CmsText></span>
-        <h2><CmsText sectionId="approach" field="headingStart">No noise.</CmsText><br /><span><CmsText sectionId="approach" field="headingEnd">Strategy that works.</CmsText></span></h2>
+        <h2><CmsText sectionId="approach" field="headingStart">No noise.</CmsText><br /><CmsText asSpan sectionId="approach" field="headingEnd">Strategy that works.</CmsText></h2>
         <p><CmsText sectionId="approach" field="body">Every post with a purpose, every video with a face, every month with a plan. That is how social media becomes a growth channel — not just a feed.</CmsText></p>
         <div className="approach-pillars">{[
           ['Strategy-led', 'Content planned around your business goals, not the algorithm of the week.'],
           ['Human-first', 'Faces build trust faster than graphics. We put people at the centre.'],
           ['Measured', 'Insight reporting and next-month optimization, every single month.'],
-        ].map(([t, d], i) => <div key={t}><strong><CmsText sectionId="approach" field={`item${i}Title`}>{t}</CmsText></strong><span><CmsText sectionId="approach" field={`item${i}Body`}>{d}</CmsText></span></div>)}</div>
+        ].map(([t, d], i) => <div key={t}><strong><CmsText sectionId="approach" field={`item${i}Title`}>{t}</CmsText></strong><CmsText asSpan sectionId="approach" field={`item${i}Body`}>{d}</CmsText></div>)}</div>
         <Button variant="studioLight" asChild><Link to="/contact"><CmsText sectionId="approach" field="buttonLabel">Start the conversation</CmsText> <ArrowUpRight /></Link></Button>
       </div>
     </section></CmsServicePageBlock>

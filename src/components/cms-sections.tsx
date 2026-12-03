@@ -68,16 +68,23 @@ export function CmsText({
   sectionId,
   field,
   children,
+  asSpan = false,
+  separatorAfter,
 }: {
   sectionId: string;
   field: string;
   children: ReactNode;
+  asSpan?: boolean;
+  separatorAfter?: string;
 }) {
   const { sections } = useContext(CmsPageContext);
   const section = sections.find((item) => item.id === sectionId);
-  return section && Object.prototype.hasOwnProperty.call(section.fields, field)
+  const value = section && Object.prototype.hasOwnProperty.call(section.fields, field)
     ? section.fields[field]
     : children;
+  if (value === "") return null;
+  const content = asSpan ? <span>{value}</span> : value;
+  return separatorAfter && value ? <>{content}{separatorAfter}</> : content;
 }
 
 export function CmsPageBlock({ sectionId, children }: { sectionId: string; children: ReactNode }) {

@@ -27,7 +27,7 @@ function Web() {
   return <StudioShell darkHeader>
     <CmsServicePageBlock sectionId="hero" fallbackHeading={<><CmsText sectionId="hero" field="headingStart">Websites that build</CmsText>{" "}<CmsText sectionId="hero" field="headingAccent">trust</CmsText>{" "}<CmsText sectionId="hero" field="headingEnd">— and business.</CmsText></>}><section className="inner-hero">
       <span className="eyebrow"><CmsText sectionId="hero" field="eyebrow">BUSINESS WEBSITE DESIGN & DEVELOPMENT IN NAMIBIA</CmsText></span>
-      <h1><CmsText sectionId="hero" field="headingStart">Websites that build</CmsText><br /><span><CmsText sectionId="hero" field="headingAccent">trust</CmsText></span> <CmsText sectionId="hero" field="headingEnd">— and business.</CmsText></h1>
+      <h1><CmsText sectionId="hero" field="headingStart">Websites that build</CmsText><br /><CmsText asSpan sectionId="hero" field="headingAccent">trust</CmsText> <CmsText sectionId="hero" field="headingEnd">— and business.</CmsText></h1>
       <p><CmsText sectionId="hero" field="body">A business website is not just an online presence. It is where trust is built, credibility is proven, and real decisions are made.</CmsText></p>
       <div className="hero-actions">
         <Button variant="studio" asChild><a href={whatsappUrl} target="_blank" rel="noreferrer"><CmsText sectionId="hero" field="buttonLabel">Request a private discussion</CmsText> <ArrowUpRight /></a></Button>
@@ -93,7 +93,7 @@ function Web() {
     <CmsServicePageBlock sectionId="approach"><section className="approach-section">
       <div className="approach-copy reveal">
         <span className="eyebrow"><CmsText sectionId="approach" field="eyebrow">Business Web Solutions</CmsText></span>
-        <h2><CmsText sectionId="approach" field="headingStart">Built to last.</CmsText><br /><span><CmsText sectionId="approach" field="headingEnd">Designed to convert.</CmsText></span></h2>
+        <h2><CmsText sectionId="approach" field="headingStart">Built to last.</CmsText><br /><CmsText asSpan sectionId="approach" field="headingEnd">Designed to convert.</CmsText></h2>
         <p><CmsText sectionId="approach" field="body">Structure, messaging and user experience working together — so your website turns attention into trust, and trust into business.</CmsText></p>
         <div className="approach-pillars">{[
           [approach?.["item0Title"] ?? 'Strategy-led', approach?.["item0Body"] ?? 'Every page built around your business goals and audience journey.'],

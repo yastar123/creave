@@ -450,6 +450,9 @@ Perilaku:
 - Section tersimpan lama tanpa field `enabled` diperlakukan aktif. Section nonaktif tidak dirender pada halaman publik atau SSR; jika hero layanan nonaktif, heading H1 tetap tersedia secara visually hidden.
 - Field dapat mencakup text, image, video, JSON media override, dan lists.
 - Built-in page memiliki default sections yang digabung dengan stored sections.
+- Untuk field teks CMS, key yang tidak ada memakai default kode; string kosong yang tersimpan adalah pilihan eksplisit untuk menyembunyikan teks. Pages editor menampilkan petunjuk ini untuk field judul.
+- Sebelum perubahan terkait field kosong diterapkan ke production, jalankan `npx tsx scripts/list-empty-cms-page-fields.ts` dengan `DATABASE_URL` read-only untuk mendaftar `page_id`, section, dan field yang tersimpan sebagai `""`. Script hanya menjalankan transaksi `READ ONLY` dan tidak mengubah data.
+- Brand Identity coverage memiliki field `Heading connector`, default `your`; kosongkan field ini di Pages editor bila connector tersebut mengulang kata yang sudah ada pada bagian pertama judul. Creative visuals packages mengedit connector `the` bersama field akhir judul, tanpa kata statis tambahan.
 - Privacy Policy dan Terms menggunakan section CMS `policy` dan `terms`; judul, daftar isi (`items`), dan tanggal `updated` dapat diedit di page editor. Nilai tanggal bawaan menjadi fallback untuk data lama.
 - Admin dapat membuat dan menghapus custom page.
 - Custom page memakai slug `/pages/:slug`.

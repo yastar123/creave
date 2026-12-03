@@ -87,6 +87,9 @@ const prettyKey = (key: string) =>
 
 function pageFieldLabel(key: string, sectionId?: string) {
   const sectionLabels: Record<string, Record<string, string>> = {
+    coverage: {
+      headingMiddle: "Heading connector",
+    },
     work: {
       headingStart: "Different by design — first line",
       headingAccent: "Different by design — second line",
@@ -558,6 +561,9 @@ function FieldRows({
           </div>
           <div className="ca-field-value">
             <span>Value <em>{globalKey && globalListKind(key, globalKey) ? "Add, edit, or remove each item below" : key === "mediaItems" ? "Overrides for image/video cards in this section" : sectionId === "faq" && key === "items" ? "One FAQ per line: question | answer paragraph. Add another | for each new paragraph." : mediaKind(key) ? "Upload or choose media for this section" : "Use a new line for each link or item"}</em></span>
+            {!globalKey && /^heading(?:Start|Middle|Accent|End)$/.test(key) && (
+              <span className="ca-field-hint">Kosongkan untuk menyembunyikan teks ini</span>
+            )}
             {globalKey === "settings" && key === "showMaintenancePage" ? (
               <div className="ca-maintenance-setting">
                 <label>

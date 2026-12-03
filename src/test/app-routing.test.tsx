@@ -19,6 +19,17 @@ function getH1Text(markup: string) {
     .trim();
 }
 
+function getFirstH2Text(markup: string) {
+  const heading = markup.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1];
+  if (!heading) throw new Error("Expected an h2 in server-rendered page markup.");
+  return heading
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
@@ -205,6 +216,57 @@ describe("App routing", () => {
     expect(fallback.markup).toContain("Social Media Marketing Agency");
     expect(fallback.markup).toContain("Windhoek — NA");
     expect(fallback.markup).toContain("<span>Make</span> <em>them</em> <span>stop.</span>");
+  });
+
+  it("allows CMS heading connectors and accents to be cleared without restoring markup defaults", async () => {
+    const creativeDefaults = getCmsPageDefaultSections("creative-visuals");
+    const creativePackages = creativeDefaults.find((section) => section.id === "packages")!;
+    const creative = await renderPage("/creative-visuals-motion-namibia", defaultSiteContent, {
+      "creative-visuals": [{
+        ...creativePackages,
+        fields: {
+          ...creativePackages.fields,
+          headingStart: "Creative built around",
+          headingEnd: "your message.",
+        },
+      }],
+    });
+    expect(getFirstH2Text(creative.markup)).toBe("Creative built around your message.");
+
+    const emptyAccent = await renderPage("/creative-visuals-motion-namibia", defaultSiteContent, {
+      "creative-visuals": [{
+        ...creativePackages,
+        fields: {
+          ...creativePackages.fields,
+          headingStart: "Creative built around",
+          headingEnd: "",
+        },
+      }],
+    });
+    const emptyAccentHeading = emptyAccent.markup.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? "";
+    expect(getFirstH2Text(emptyAccent.markup)).toBe("Creative built around");
+    expect(emptyAccentHeading).not.toContain("<span");
+
+    const brandDefaults = getCmsPageDefaultSections("brand-identity");
+    const coverage = brandDefaults.find((section) => section.id === "coverage")!;
+    const brand = await renderPage("/brand-identity-namibia", defaultSiteContent, {
+      "brand-identity": [{
+        ...coverage,
+        fields: {
+          ...coverage.fields,
+          headingStart: "Everything your brand",
+          headingMiddle: "",
+          headingAccent: "needs to stand out.",
+        },
+      }],
+    });
+    expect(getFirstH2Text(brand.markup)).toBe("Everything your brand needs to stand out.");
+    const brandHeadingMarkup = brand.markup.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? "";
+    expect(brandHeadingMarkup).not.toMatch(/<br\/>\s+<span/);
+    expect(brandHeadingMarkup).not.toContain("<span></span>");
+
+    const defaults = await renderPage("/brand-identity-namibia", defaultSiteContent);
+    expect(getFirstH2Text(defaults.markup)).toBe("Built around your goals.");
   });
 
   it("renders one centered homepage contact CTA before the footer", async () => {

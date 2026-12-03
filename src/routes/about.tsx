@@ -39,7 +39,7 @@ function About() {
       <div className="approach-copy reveal">
         <h2><CmsText sectionId="direction" field="headlineStart">Ready to Build Authority, Not Just Attention?</CmsText></h2>
         <Button variant="studioLight" asChild><Link to="/contact"><CmsText sectionId="direction" field="buttonLabel">Start a Private Discussion</CmsText> <ArrowUpRight /></Link></Button>
-        <div className="approach-pillars">{direction.map(([t, d], i) => <div key={t}><strong><CmsText sectionId="direction" field={`item${i}Title`}>{t}</CmsText></strong><span><CmsText sectionId="direction" field={`item${i}Body`}>{d}</CmsText></span></div>)}</div>
+        <div className="approach-pillars">{direction.map(([t, d], i) => <div key={t}><strong><CmsText sectionId="direction" field={`item${i}Title`}>{t}</CmsText></strong><CmsText asSpan sectionId="direction" field={`item${i}Body`}>{d}</CmsText></div>)}</div>
       </div>
     </section></CmsPageBlock>
   </StudioShell>;

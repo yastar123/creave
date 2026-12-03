@@ -62,7 +62,7 @@ function BrandIdentity() {
   return <StudioShell darkHeader>
     <CmsServicePageBlock sectionId="hero" fallbackHeading={<><CmsText sectionId="hero" field="headingStart">Visual brand</CmsText>{" "}<CmsText sectionId="hero" field="headingAccent">identity</CmsText>{" "}<CmsText sectionId="hero" field="headingEnd">for business.</CmsText></>}><section className="inner-hero">
       <span className="eyebrow"><CmsText sectionId="hero" field="eyebrow">VISUAL BRAND IDENTITY IN NAMIBIA</CmsText></span>
-      <h1><CmsText sectionId="hero" field="headingStart">Visual brand</CmsText><br /><span><CmsText sectionId="hero" field="headingAccent">identity</CmsText></span> <CmsText sectionId="hero" field="headingEnd">for business.</CmsText></h1>
+      <h1><CmsText sectionId="hero" field="headingStart">Visual brand</CmsText><br /><CmsText asSpan sectionId="hero" field="headingAccent">identity</CmsText> <CmsText sectionId="hero" field="headingEnd">for business.</CmsText></h1>
       <p><CmsText sectionId="hero" field="body">Crevora helps businesses in Namibia build clear, consistent, and scalable brand identity systems that support long-term growth.</CmsText></p>
       <div className="hero-actions">
         <Button variant="studio" asChild><a href={whatsappUrl} target="_blank" rel="noreferrer"><CmsText sectionId="hero" field="buttonLabel">Request a private discussion</CmsText> <ArrowUpRight /></a></Button>
@@ -80,11 +80,11 @@ function BrandIdentity() {
       </div>
     </section></CmsServicePageBlock>
 
-    <List sectionId="coverage" eyebrow="WHAT THIS SERVICE COVERS" title={<><CmsText sectionId="coverage" field="headingStart">Built around</CmsText><br />your <span><CmsText sectionId="coverage" field="headingAccent">goals.</CmsText></span></>} intro={['Every brand identity project is built around your business goals, market position, and growth stage.', 'This is not a one-size-fits-all solution.']} items={covers} outro="Every element is crafted to support how your brand operates and grows." />
+    <List sectionId="coverage" eyebrow="WHAT THIS SERVICE COVERS" title={<><CmsText sectionId="coverage" field="headingStart">Built around</CmsText><br /><CmsText separatorAfter=" " sectionId="coverage" field="headingMiddle">your</CmsText><CmsText asSpan sectionId="coverage" field="headingAccent">goals.</CmsText></>} intro={['Every brand identity project is built around your business goals, market position, and growth stage.', 'This is not a one-size-fits-all solution.']} items={covers} outro="Every element is crafted to support how your brand operates and grows." />
 
-    <List sectionId="benefits" eyebrow="WHY BRAND IDENTITY MATTERS" title={<>Clarity, consistency,<br /><span><CmsText sectionId="benefits" field="headingAccent">repetition.</CmsText></span></>} intro={['Strong brands are not built by visuals alone.', 'They are built through clarity, consistency, and repetition.', 'A well-defined brand identity helps you:']} items={benefits} />
+    <List sectionId="benefits" eyebrow="WHY BRAND IDENTITY MATTERS" title={<>Clarity, consistency,<br /><CmsText asSpan sectionId="benefits" field="headingAccent">repetition.</CmsText></>} intro={['Strong brands are not built by visuals alone.', 'They are built through clarity, consistency, and repetition.', 'A well-defined brand identity helps you:']} items={benefits} />
 
-    <List sectionId="audience" eyebrow="WHO THIS IS FOR" title={<>This service<br />is <span><CmsText sectionId="audience" field="headingAccent">ideal</CmsText></span> for:</>} items={audience} outro="If your brand feels unclear, inconsistent, or easily forgotten, a brand identity system creates the structure you need." />
+    <List sectionId="audience" eyebrow="WHO THIS IS FOR" title={<>This service<br />is <CmsText asSpan sectionId="audience" field="headingAccent">ideal</CmsText> for:</>} items={audience} outro="If your brand feels unclear, inconsistent, or easily forgotten, a brand identity system creates the structure you need." />
 
     <CmsServicePageBlock sectionId="approach"><section className="sm-faq section-pad">
       <div className="sm-faq-cta reveal">
