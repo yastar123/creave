@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 
-const routes = [
+const defaultRoutes = [
   "/",
   "/brand-identity-namibia",
   "/creative-visuals-motion-namibia",
@@ -14,10 +14,17 @@ const routes = [
   "/about",
   "/contact",
 ];
-const widths = [360, 390, 768, 1024, 1440];
+const defaultWidths = [360, 390, 768, 1024, 1440];
 const baseUrl = process.argv.find((arg) => arg.startsWith("--base-url="))?.split("=")[1]
   ?? "http://127.0.0.1:5182";
+const routeArgument = process.argv.find((arg) => arg.startsWith("--routes="))?.slice("--routes=".length);
+const widthArgument = process.argv.find((arg) => arg.startsWith("--widths="))?.slice("--widths=".length);
+const routes = routeArgument ? routeArgument.split(",").filter(Boolean) : defaultRoutes;
+const widths = widthArgument
+  ? widthArgument.split(",").map(Number).filter((width) => Number.isInteger(width) && width > 0)
+  : defaultWidths;
 const screenshotDir = process.argv.find((arg) => arg.startsWith("--screenshot-dir="))?.split("=")[1];
+const screenshotSelector = process.argv.find((arg) => arg.startsWith("--screenshot-selector="))?.slice("--screenshot-selector=".length);
 const reportPath = process.argv.find((arg) => arg.startsWith("--report="))?.split("=")[1];
 const edgePath = process.env.EDGE_PATH
   ?? [
@@ -86,16 +93,35 @@ try {
         }
 
         if (screenshotDir && !reducedMotion && [390, 1440].includes(width)) {
+          if (screenshotSelector) {
+            const screenshotState = await evaluate(
+              page,
+              `(() => {
+                const element = document.querySelector(${JSON.stringify(screenshotSelector)});
+                if (!element) return { found: false, innerWidth };
+                element.scrollIntoView({ block: "center", behavior: "instant" });
+                return { found: true, innerWidth };
+              })()`,
+            );
+            if (!screenshotState.found) {
+              throw new Error(`Screenshot selector was not found for ${route}: ${screenshotSelector}`);
+            }
+            await new Promise((resolve) => setTimeout(resolve, 500));
+          }
+          const screenshotWidth = await evaluate(page, "innerWidth");
+          if (screenshotWidth !== width) {
+            throw new Error(`Screenshot viewport mismatch for ${route}: requested ${width}, got ${screenshotWidth}`);
+          }
           await fsMkdir(screenshotDir);
           const screenshot = await page.send("Page.captureScreenshot", {
             format: "png",
             captureBeyondViewport: false,
             fromSurface: true,
           });
-          const fileName = `${route === "/" ? "home" : route.slice(1)}-${width}.png`;
+          const fileName = `${route === "/" ? "home" : route.slice(1)}-${width}${reducedMotion ? "-reduced" : ""}.png`;
           const filePath = path.join(screenshotDir, fileName);
           await writeFile(filePath, Buffer.from(screenshot.data, "base64"));
-          scan.screenshot = { path: filePath, innerWidth: scan.innerWidth };
+          scan.screenshot = { path: filePath, innerWidth: screenshotWidth };
         }
 
         results.push({ route, width, reducedMotion, ...scan });
@@ -146,8 +172,12 @@ try {
 } finally {
   await page?.close();
   await browserCdp?.send("Browser.close").catch(() => undefined);
-  browser.kill();
-  await rm(profilePath, { recursive: true, force: true });
+  if (browser.exitCode === null) {
+    browser.kill();
+    await new Promise((resolve) => browser.once("exit", resolve));
+  }
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  await rm(profilePath, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 
 async function connect(url) {

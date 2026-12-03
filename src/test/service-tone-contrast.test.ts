@@ -44,4 +44,9 @@ describe("service tone contrast", () => {
     expect(styles).toContain("color: var(--service-text-secondary)");
     expect(styles).toContain("color: var(--service-text-primary)");
   });
+
+  it("keeps italic heading accents inset from neighboring glyphs", () => {
+    expect(styles).toContain("margin-inline-start: .06em; padding-inline: .04em;");
+    expect(styles).toContain(".inner-hero h1 span");
+  });
 });

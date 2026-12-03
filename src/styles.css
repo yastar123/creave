@@ -598,7 +598,8 @@ h1,h2,h3 { letter-spacing: -0.035em; min-width: 0; overflow-wrap: break-word; te
 .section-heading,.intro-head,.exploration-heading,.sw-head,.approach-copy,.inner-hero { min-width: 0; }
 .section-heading h2,.intro-head h2,.exploration-heading h2,.sw-head h2,.approach-copy h2,.inner-hero h1 { box-sizing: border-box; max-width: 100%; padding-inline: .04em; margin-inline: -.04em; }
 /* Serif italic accents give the grotesk a human, editorial counterpoint */
-.intro-head h2 span,.section-heading h2 span,.exploration-heading h2 span,.footer-call h2 span,.approach-copy h2 span,.hero-period { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+.intro-head h2 span,.section-heading h2 span,.exploration-heading h2 span,.footer-call h2 span,.approach-copy h2 span,.inner-hero h1 span,.hero-period { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+.intro-head h2 span,.section-heading h2 span,.exploration-heading h2 span,.footer-call h2 span,.approach-copy h2 span,.inner-hero h1 span { margin-inline-start: .06em; padding-inline: .04em; }
 .hero-line:nth-child(2) > span { font-family: var(--font-serif); font-style: italic; letter-spacing: -0.03em; }
 .intro-head h2 span,.section-heading h2 span { color: var(--studio-ink); }
 
