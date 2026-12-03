@@ -405,6 +405,11 @@ const globalFieldLabels: Record<string, string> = {
   bannerImage: "Announcement banner image",
   bannerVideo: "Announcement banner video",
   showMaintenancePage: "Show maintenance page",
+  loaderLabelLeft: "Preloader label — upper left",
+  loaderLabelRight: "Preloader label — upper right",
+  loaderWordStart: "Preloader large text — first",
+  loaderWordAccent: "Preloader large text — italic accent",
+  loaderWordEnd: "Preloader large text — last",
 };
 
 function mergeGlobalContent(
@@ -1526,7 +1531,7 @@ export function CmsDashboard({ onLogout }: { onLogout: () => void }) {
                   <span className="ca-global-chip">{globalKey === "navbar" ? "SHARED NAVIGATION" : globalKey === "settings" ? "SITE-WIDE SETTINGS" : "SHARED FOOTER"}</span>
                   <h2>{globalKey === "navbar" ? "One header, every page." : globalKey === "settings" ? "The details behind your studio." : "The close to every story."}</h2>
                   <p>{globalKey === "settings"
-                    ? "Edit your contact details, social links destination, business hours, logo, and the optional announcement banner shown across the site."
+                    ? "Edit your contact details, social links destination, business hours, logo, announcement banner, and preloader copy shown during the opening animation."
                     : globalKey === "navbar"
                       ? "Manage the header note, desktop and mobile navigation, and service menu labels. Add, edit, or remove each link here. The logo is managed in Site settings."
                       : "Manage footer copy, contact details, navigation/legal links, and labels. Social profiles are managed in Data collections and take priority over legacy footer links. The shared logo and WhatsApp destination are managed in Site settings."}</p>

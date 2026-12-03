@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteContentProvider } from "../lib/site-content-context";
 import type { SiteContent } from "../lib/site-content-shared";
+import type { CmsGlobals } from "../lib/cms-shared";
 import { HIDDEN_ROUTE_LINKS_ENABLED } from "../lib/home-sections";
 
 function NotFoundComponent() {
@@ -86,6 +87,7 @@ export const Route = createRootRouteWithContext<{
   siteContent: SiteContent;
   adminPath: string;
   maintenanceEnabled?: boolean;
+  initialCmsGlobals?: CmsGlobals;
 }>()({
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

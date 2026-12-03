@@ -257,6 +257,7 @@ async function renderReactPage(url: string): Promise<RenderedPage> {
     cmsPageSections,
     getConfiguredAdminPath(),
     globals.settings["showMaintenancePage"] === "true",
+    globals,
   );
 }
 
@@ -316,6 +317,17 @@ function injectRenderedPage(template: string, page: RenderedPage, isAdminPage = 
   });
   const cmsPageSectionsBootstrap = `<script id="crevora-cms-page-sections" type="application/json">${serializedCmsPageSections}</script>`;
   const adminPathBootstrap = `<script id="crevora-admin-path" type="application/json">${JSON.stringify(page.adminPath)}</script>`;
+  const serializedCmsGlobals = JSON.stringify(page.cmsGlobals).replace(/[<>&\u2028\u2029]/g, (character) => {
+    const escapes: Record<string, string> = {
+      "<": "\\u003c",
+      ">": "\\u003e",
+      "&": "\\u0026",
+      "\u2028": "\\u2028",
+      "\u2029": "\\u2029",
+    };
+    return escapes[character] ?? character;
+  });
+  const cmsGlobalsBootstrap = `<script id="crevora-cms-globals" type="application/json">${serializedCmsGlobals}</script>`;
 
   const adminMeta = isAdminPage
     ? '<meta name="robots" content="noindex, nofollow" data-route-meta="true">'
@@ -324,7 +336,7 @@ function injectRenderedPage(template: string, page: RenderedPage, isAdminPage = 
   return pageHtml
     .replace(/<title>[\s\S]*?<\/title>/i, titleMarkup || "<title>CREVORA — Creative with purpose</title>")
     .replace("</head>", `${adminMeta}${metaMarkup}${scriptsMarkup}</head>`)
-    .replace(/<\/body>/i, `${contentBootstrap}${cmsPageSectionsBootstrap}${adminPathBootstrap}</body>`);
+    .replace(/<\/body>/i, `${contentBootstrap}${cmsPageSectionsBootstrap}${adminPathBootstrap}${cmsGlobalsBootstrap}</body>`);
 }
 
 function escapeHtml(value: string): string {

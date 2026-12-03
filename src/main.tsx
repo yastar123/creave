@@ -4,7 +4,7 @@ import { RouterProvider } from "@tanstack/react-router";
 
 import { getRouter } from "./router";
 import { siteContentSchema } from "./lib/site-content-shared";
-import type { CmsSection } from "./lib/cms-shared";
+import { defaultCmsGlobals, type CmsGlobals, type CmsSection } from "./lib/cms-shared";
 import { defaultSiteContent } from "./lib/studio-content";
 import "./styles.css";
 
@@ -26,7 +26,11 @@ const adminPathElement = document.getElementById("crevora-admin-path");
 const adminPath = adminPathElement?.textContent
   ? (JSON.parse(adminPathElement.textContent) as string)
   : "/lumberjack";
-const router = getRouter(siteContent, undefined, cmsPageSections, adminPath);
+const cmsGlobalsElement = document.getElementById("crevora-cms-globals");
+const cmsGlobals = cmsGlobalsElement?.textContent
+  ? (JSON.parse(cmsGlobalsElement.textContent) as CmsGlobals)
+  : defaultCmsGlobals;
+const router = getRouter(siteContent, undefined, cmsPageSections, adminPath, undefined, cmsGlobals);
 
 void router.load().then(
   () => {

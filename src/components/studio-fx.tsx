@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react';
 import Lenis from 'lenis';
+import { defaultCmsGlobals } from '../lib/cms-shared';
 
 // Module-level: survives route remounts so the intro plays once and the curtain only on client navigation.
 let booted = false;
 let lenis: Lenis | null = null;
 
 /** Preloader + magnetic buttons + scroll-linked image parallax and ticker skew. Compositor-only. */
-export function StudioFx({ pathname }: { pathname: string }) {
+export function StudioFx({ pathname, settings }: { pathname: string; settings: Record<string, string> }) {
   const [count, setCount] = useState(0);
   const [phase, setPhase] = useState<'count' | 'exit' | 'done'>(booted ? 'done' : 'count');
   const [showCurtain] = useState(booted);
   // Pin the curtain to the page this shell mounted for; the outgoing shell must not replay it.
   const [mountPath] = useState(pathname);
+  const loaderLabelLeft = settings["loaderLabelLeft"] || defaultCmsGlobals.settings.loaderLabelLeft;
+  const loaderLabelRight = settings["loaderLabelRight"] || defaultCmsGlobals.settings.loaderLabelRight;
+  const loaderWordStart = settings["loaderWordStart"] || defaultCmsGlobals.settings.loaderWordStart;
+  const loaderWordAccent = settings["loaderWordAccent"] || defaultCmsGlobals.settings.loaderWordAccent;
+  const loaderWordEnd = settings["loaderWordEnd"] || defaultCmsGlobals.settings.loaderWordEnd;
 
   useEffect(() => {
     booted = true;
@@ -94,8 +100,8 @@ export function StudioFx({ pathname }: { pathname: string }) {
   return <>
     <div className="fx-grain" aria-hidden="true" /><div className="fx-dot" aria-hidden="true"><span /></div>
     <div className={`fx-loader ${phase === 'exit' ? 'is-exit' : ''}`} aria-hidden="true">
-      <div className="fx-loader-top"><img className="fx-loader-brand" src="/crevora-logo.png" alt="" width={700} height={115} /><span>Independent creative studio</span><span>Windhoek — NA</span></div>
-      <div className="fx-loader-word"><span>Make</span> <em>them</em> <span>stop.</span></div>
+      <div className="fx-loader-top"><img className="fx-loader-brand" src="/crevora-logo.png" alt="" width={700} height={115} /><span>{loaderLabelLeft}</span><span>{loaderLabelRight}</span></div>
+      <div className="fx-loader-word"><span>{loaderWordStart}</span> <em>{loaderWordAccent}</em> <span>{loaderWordEnd}</span></div>
       <div className="fx-loader-bottom"><div className="fx-loader-bar" style={{ transform: `scaleX(${count / 100})` }} /><span className="fx-loader-count">{String(count).padStart(3, '0')}</span></div>
     </div>
   </>;

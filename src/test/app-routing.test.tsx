@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { routeTree } from "@/routeTree.gen";
 import { renderPage } from "@/entry-server";
 import { getCmsPageDefaultSections } from "@/lib/cms-page-defaults";
+import { defaultCmsGlobals } from "@/lib/cms-shared";
 import { defaultSiteContent } from "@/lib/studio-content";
 
 function getH1Text(markup: string) {
@@ -181,6 +182,29 @@ describe("App routing", () => {
       expect(page.markup.match(/<h1\b/g), route).toHaveLength(1);
       expect(getH1Text(page.markup), route).toBe(expected);
     }
+  });
+
+  it("server-renders CMS preloader copy and applies defaults to empty settings", async () => {
+    const cmsGlobals = structuredClone(defaultCmsGlobals);
+    cmsGlobals.settings.loaderLabelLeft = "A client-specific loader label";
+    cmsGlobals.settings.loaderLabelRight = "Client location";
+    cmsGlobals.settings.loaderWordStart = "Create";
+    cmsGlobals.settings.loaderWordAccent = "with";
+    cmsGlobals.settings.loaderWordEnd = "purpose.";
+
+    const customized = await renderPage("/", defaultSiteContent, {}, "/lumberjack", undefined, cmsGlobals);
+    expect(customized.markup).toContain("A client-specific loader label");
+    expect(customized.markup).toContain("Client location");
+    expect(customized.markup).toContain("<span>Create</span> <em>with</em> <span>purpose.</span>");
+
+    const empty = structuredClone(defaultCmsGlobals);
+    for (const key of ["loaderLabelLeft", "loaderLabelRight", "loaderWordStart", "loaderWordAccent", "loaderWordEnd"]) {
+      empty.settings[key] = "";
+    }
+    const fallback = await renderPage("/", defaultSiteContent, {}, "/lumberjack", undefined, empty);
+    expect(fallback.markup).toContain("Social Media Marketing Agency");
+    expect(fallback.markup).toContain("Windhoek — NA");
+    expect(fallback.markup).toContain("<span>Make</span> <em>them</em> <span>stop.</span>");
   });
 
   it("renders one centered homepage contact CTA before the footer", async () => {

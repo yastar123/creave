@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
-import { cmsPages, type CmsSection } from "./lib/cms-shared";
+import { cmsPages, type CmsGlobals, type CmsSection } from "./lib/cms-shared";
 import type { SiteContent } from "./lib/site-content-shared";
 
 export const getRouter = (
@@ -10,6 +10,7 @@ export const getRouter = (
   cmsPageSections: Record<string, CmsSection[]> = {},
   adminPath = "/lumberjack",
   maintenanceEnabled?: boolean,
+  initialCmsGlobals?: CmsGlobals,
 ) => {
   const queryClient = new QueryClient();
   for (const [pageId, sections] of Object.entries(cmsPageSections)) {
@@ -24,7 +25,7 @@ export const getRouter = (
 
   const router = createRouter({
     routeTree,
-    context: { queryClient, siteContent, adminPath, maintenanceEnabled },
+    context: { queryClient, siteContent, adminPath, maintenanceEnabled, initialCmsGlobals },
     ...(history ? { history } : {}),
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,

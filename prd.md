@@ -464,7 +464,8 @@ Admin mengelola tiga grup:
 
 - `navbar`: studio note, primary links, mobile links, services menu label.
 - `footer`: footer links, legal links, social links.
-- `settings`: logo, email, phone, WhatsApp, address, hours, availability, banner.
+- `settings`: logo, email, phone, WhatsApp, address, hours, availability, banner, maintenance visibility, and editable preloader copy.
+- Preloader fields control the upper-left and upper-right labels plus the first, italic, and last parts of its large text. Defaults are “Social Media Marketing Agency”, “Windhoek — NA”, and “Make them stop.” Empty values use those defaults; SSR and hydration share the same values.
 
 ### 9.5 Public collections
 

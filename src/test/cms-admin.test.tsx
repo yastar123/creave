@@ -382,6 +382,8 @@ describe("CMS admin dashboard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^Site settings/ }));
     expect(await screen.findByRole("heading", { name: "Site settings" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "loaderLabelLeft value" })).toHaveValue("Social Media Marketing Agency");
+    expect(screen.getByRole("textbox", { name: "loaderLabelRight value" })).toHaveValue("Windhoek — NA");
     const showMaintenance = screen.getByRole("checkbox", { name: "Show maintenance page" });
     expect(showMaintenance).not.toBeChecked();
     fireEvent.click(showMaintenance);
@@ -394,6 +396,9 @@ describe("CMS admin dashboard", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "phone value" }), {
       target: { value: "+264 81 555 0123" },
     });
+    fireEvent.change(screen.getByRole("textbox", { name: "loaderLabelLeft value" }), {
+      target: { value: "Client-specific loader text" },
+    });
     expect(writes).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(
@@ -402,6 +407,7 @@ describe("CMS admin dashboard", () => {
         && (body["content"] as Record<string, string>)["hours"] === "Monday to Friday, 08:00–19:00"
         && (body["content"] as Record<string, string>)["phone"] === "+264 81 555 0123"
         && (body["content"] as Record<string, string>)["bannerText"] === "Winter studio hours"
+        && (body["content"] as Record<string, string>)["loaderLabelLeft"] === "Client-specific loader text"
         && (body["content"] as Record<string, string>)["showMaintenancePage"] === "true",
       )).toBe(true),
       { timeout: 3000 },

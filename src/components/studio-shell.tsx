@@ -1,5 +1,5 @@
 import { SocialIcon } from '@/components/social-icon';
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link, useLocation, useRouteContext } from '@tanstack/react-router';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRight, ChevronDown, Menu, X, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -118,6 +118,7 @@ function cmsPageId(pathname: string) {
 }
 
 export function StudioShell({ children, darkHeader = false }: { children: ReactNode; darkHeader?: boolean }) {
+  const { initialCmsGlobals } = useRouteContext({ from: "__root__" });
   const { services, socials, legalLinks } = useSiteContent();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -136,7 +137,7 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
     '/creative-visuals-motion-namibia',
     '/web-solutions-namibia',
   ].includes(location.pathname);
-  const cmsGlobals = previewGlobals ?? publicGlobals ?? defaultCmsGlobals;
+  const cmsGlobals = previewGlobals ?? publicGlobals ?? initialCmsGlobals ?? defaultCmsGlobals;
   const settings = cmsGlobals.settings;
   const logo = settings['logo'] && ((settings['logo'].startsWith('/') && !settings['logo'].startsWith('//')) || /^https?:\/\//i.test(settings['logo'])) ? settings['logo'] : '/crevora-logo.png';
   const configuredWhatsapp = settings['whatsapp'] ?? '';
@@ -267,7 +268,7 @@ export function StudioShell({ children, darkHeader = false }: { children: ReactN
     <StudioGlobalsContext.Provider value={cmsGlobals}>
       <div className="studio-site">
         <StudioMotion pathname={location.pathname} />
-        <StudioFx pathname={location.pathname} />
+        <StudioFx pathname={location.pathname} settings={settings} />
         <StudioChoreography pathname={location.pathname} />
         <a className="skip-link" href="#main-content">
           Skip to content

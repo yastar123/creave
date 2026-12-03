@@ -35,6 +35,11 @@ export const defaultCmsGlobals: CmsGlobals = {
     bannerImage: "",
     bannerVideo: "",
     showMaintenancePage: "false",
+    loaderLabelLeft: "Social Media Marketing Agency",
+    loaderLabelRight: "Windhoek — NA",
+    loaderWordStart: "Make",
+    loaderWordAccent: "them",
+    loaderWordEnd: "stop.",
   },
 };
 
