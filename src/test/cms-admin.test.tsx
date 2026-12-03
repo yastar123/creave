@@ -382,6 +382,9 @@ describe("CMS admin dashboard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^Site settings/ }));
     expect(await screen.findByRole("heading", { name: "Site settings" })).toBeInTheDocument();
+    const showMaintenance = screen.getByRole("checkbox", { name: "Show maintenance page" });
+    expect(showMaintenance).not.toBeChecked();
+    fireEvent.click(showMaintenance);
     fireEvent.change(screen.getByRole("textbox", { name: "bannerText value" }), {
       target: { value: "Winter studio hours" },
     });
@@ -398,7 +401,8 @@ describe("CMS admin dashboard", () => {
         url === "/api/cms/admin/globals/settings"
         && (body["content"] as Record<string, string>)["hours"] === "Monday to Friday, 08:00–19:00"
         && (body["content"] as Record<string, string>)["phone"] === "+264 81 555 0123"
-        && (body["content"] as Record<string, string>)["bannerText"] === "Winter studio hours",
+        && (body["content"] as Record<string, string>)["bannerText"] === "Winter studio hours"
+        && (body["content"] as Record<string, string>)["showMaintenancePage"] === "true",
       )).toBe(true),
       { timeout: 3000 },
     );

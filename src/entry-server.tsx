@@ -38,8 +38,9 @@ export async function renderPage(
   siteContent: SiteContent,
   cmsPageSections: Record<string, CmsSection[]> = {},
   adminPath = "/lumberjack",
+  maintenanceEnabled?: boolean,
 ): Promise<RenderedPage> {
-  const router = getRouter(siteContent, url, cmsPageSections, adminPath);
+  const router = getRouter(siteContent, url, cmsPageSections, adminPath, maintenanceEnabled);
   await router.load();
 
   const currentMatch = router.state.matches.at(-1);
@@ -62,6 +63,7 @@ export async function renderPage(
       const pathname = new URL(url, "http://localhost").pathname;
       if (["/admin", "/login", "/sign-in"].includes(pathname)) return 404;
       if (currentMatch?.routeId === "/$" && pathname !== adminPath) return 404;
+      if (pathname === "/maintenance" && maintenanceEnabled !== true) return 404;
       return 200;
     })(),
     head: {

@@ -34,6 +34,7 @@ export const defaultCmsGlobals: CmsGlobals = {
     bannerText: "",
     bannerImage: "",
     bannerVideo: "",
+    showMaintenancePage: "false",
   },
 };
 

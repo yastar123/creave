@@ -438,11 +438,13 @@ describe("CMS admin page, shared-content, and inbox APIs", () => {
     const saveSettings = await fetch(`${origin}/api/cms/admin/globals/settings`, {
       method: "PUT",
       headers: adminHeaders,
-      body: JSON.stringify({ content: { ...defaultCmsGlobals.settings, email: "studio@example.test" } }),
+      body: JSON.stringify({ content: { ...defaultCmsGlobals.settings, email: "studio@example.test", showMaintenancePage: "true" } }),
     });
     expect(saveSettings.status).toBe(200);
     const savedSettings = await fetch(`${origin}/api/cms/public-globals`);
-    expect((await savedSettings.json()).globals.settings.email).toBe("studio@example.test");
+    const publicSettings = await savedSettings.json();
+    expect(publicSettings.globals.settings.email).toBe("studio@example.test");
+    expect(publicSettings.globals.settings.showMaintenancePage).toBe("true");
 
     const invalidContent = await fetch(`${origin}/api/cms/admin/globals/footer`, {
       method: "PUT",

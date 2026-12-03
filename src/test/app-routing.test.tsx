@@ -115,6 +115,28 @@ describe("App routing", () => {
     });
   });
 
+  it("returns a plain 404 for maintenance by default and noindex when explicitly enabled", async () => {
+    const disabled = await renderPage("/maintenance", defaultSiteContent, {}, "/lumberjack", false);
+    const unknown = await renderPage("/this-route-does-not-exist", defaultSiteContent);
+    expect(disabled.status).toBe(404);
+    expect(disabled.markup).toContain("This page took a different direction.");
+    expect(disabled.markup).toContain("The page you’re looking for doesn’t exist or has moved.");
+    expect(disabled.markup).not.toContain("We’re refining a few details.");
+    expect(unknown.status).toBe(404);
+    expect(disabled.head.meta).not.toContainEqual({
+      name: "robots",
+      content: "noindex, nofollow",
+    });
+
+    const enabled = await renderPage("/maintenance", defaultSiteContent, {}, "/lumberjack", true);
+    expect(enabled.status).toBe(200);
+    expect(enabled.head.meta).toContainEqual({
+      name: "robots",
+      content: "noindex, nofollow",
+    });
+    expect(enabled.markup).toContain("We’re refining a few details.");
+  });
+
   it("limits the Services page to four showcase cards and a contact CTA", async () => {
     const page = await renderPage("/services", defaultSiteContent);
 

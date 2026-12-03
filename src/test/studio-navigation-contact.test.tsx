@@ -151,6 +151,25 @@ describe("public navigation and contact form", () => {
     );
   });
 
+  it("shows a 404 for client navigation to maintenance when the setting is off", async () => {
+    await setupApp("/maintenance");
+
+    expect(await screen.findByRole("heading", { name: "This page took a different direction." }))
+      .toBeInTheDocument();
+    expect(screen.queryByText("We’re refining a few details.")).not.toBeInTheDocument();
+  });
+
+  it("renders maintenance on client navigation only when enabled", async () => {
+    await setupApp("/maintenance", {
+      navbar: {},
+      footer: {},
+      settings: { ...defaultCmsGlobals.settings, showMaintenancePage: "true" },
+    });
+
+    expect(await screen.findByRole("heading", { name: "We’re refining a few details." }))
+      .toBeInTheDocument();
+  });
+
   it("renders customized desktop/mobile navigation and footer content", async () => {
     await setupApp("/", {
       navbar: {

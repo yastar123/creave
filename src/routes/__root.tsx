@@ -85,6 +85,7 @@ export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   siteContent: SiteContent;
   adminPath: string;
+  maintenanceEnabled?: boolean;
 }>()({
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

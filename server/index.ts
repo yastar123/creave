@@ -14,6 +14,7 @@ import type { SiteContent } from "../src/lib/site-content-shared";
 import {
   initializeCmsPages,
   initializeSiteContent,
+  loadPublicCmsGlobals,
   loadCmsPageSections,
   loadSiteContent,
   registerCmsRoutes,
@@ -166,10 +167,6 @@ async function startServer() {
       response.status(404).type("text").send("Page not found.");
       return;
     }
-    if (pathname === adminPath) {
-      response.setHeader("X-Robots-Tag", "noindex, nofollow");
-    }
-
     try {
       const sourceHtml = await readFile(
         path.join(isProduction ? clientDirectory : projectRoot, "index.html"),
@@ -179,6 +176,9 @@ async function startServer() {
         ? await viteServerForShutdown.transformIndexHtml(request.originalUrl, sourceHtml)
         : sourceHtml;
       const page = await renderReactPage(request.originalUrl);
+      if (pathname === adminPath || (pathname === "/maintenance" && page.status === 200)) {
+        response.setHeader("X-Robots-Tag", "noindex, nofollow");
+      }
       const html = injectRenderedPage(template, page, pathname === adminPath);
       response.status(page.status).type("html").send(html);
     } catch (error) {
@@ -245,12 +245,19 @@ async function renderReactPage(url: string): Promise<RenderedPage> {
   const cmsPageSectionsPromise = pageId
     ? loadCmsPageSections(pool, pageId).then((sections) => ({ [pageId]: sections }))
     : Promise.resolve({});
-  const [renderer, content, cmsPageSections] = await Promise.all([
+  const [renderer, content, cmsPageSections, globals] = await Promise.all([
     loadPageRenderer(),
     loadSiteContent(pool, true),
     cmsPageSectionsPromise,
+    loadPublicCmsGlobals(pool),
   ]);
-  return renderer.renderPage(url, content, cmsPageSections, getConfiguredAdminPath());
+  return renderer.renderPage(
+    url,
+    content,
+    cmsPageSections,
+    getConfiguredAdminPath(),
+    globals.settings["showMaintenancePage"] === "true",
+  );
 }
 
 async function loadPageRenderer(): Promise<PageRenderer> {

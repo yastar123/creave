@@ -44,6 +44,20 @@ const cmsGlobalSchema = z.record(z.string().max(80), z.string().max(8000)).refin
   "Too many content fields.",
 );
 
+export async function loadPublicCmsGlobals(pool: Pool) {
+  const result = await pool.query<{ content_key: string; content: Record<string, string> }>(
+    "SELECT content_key, content FROM public.cms_globals WHERE content_key = ANY($1::text[])",
+    [[...globalKeys]],
+  );
+  const saved = new Map(result.rows.map((row) => [row.content_key, row.content]));
+  return Object.fromEntries(
+    cmsGlobalKeys.map((key) => [
+      key,
+      { ...defaultCmsGlobals[key], ...(saved.get(key) ?? {}) },
+    ]),
+  ) as Record<CmsGlobalKey, Record<string, string>>;
+}
+
 export async function initializeSiteContent(pool: Pool, defaults: SiteContent) {
   const validated = siteContentSchema.parse(defaults);
   for (const key of siteContentCollectionKeys) {
@@ -232,20 +246,8 @@ export function registerCmsRoutes(app: Express, pool: Pool) {
   });
 
   app.get("/api/cms/public-globals", async (_request, response) => {
-    const result = await pool.query<{ content_key: string; content: Record<string, string> }>(
-      "SELECT content_key, content FROM public.cms_globals WHERE content_key = ANY($1::text[])",
-      [[...globalKeys]],
-    );
-    const saved = new Map(result.rows.map((row) => [row.content_key, row.content]));
     response.setHeader("Cache-Control", "no-store");
-    response.json({
-      globals: Object.fromEntries(
-        cmsGlobalKeys.map((key) => [
-          key,
-          { ...defaultCmsGlobals[key], ...(saved.get(key) ?? {}) },
-        ]),
-      ),
-    });
+    response.json({ globals: await loadPublicCmsGlobals(pool) });
   });
 
   app.use("/api/cms/admin", createAdminGuard(pool));

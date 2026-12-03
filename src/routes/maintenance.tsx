@@ -1,11 +1,24 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, notFound } from '@tanstack/react-router';
 import { SiteImage } from '@/components/site-image';
 import { CmsPageBlock, CmsPageContent, CmsText } from '@/components/cms-sections';
 import { usePublicCmsGlobals } from '@/lib/cms-client';
 import { defaultCmsGlobals } from '@/lib/cms-shared';
 
 export const Route = createFileRoute('/maintenance')({
-  head: () => ({ meta: [{ title: 'We’ll be right back — CREVORA' }, { name: 'description', content: 'The CREVORA website is being updated. We’ll be back shortly.' }, { name: 'robots', content: 'noindex, nofollow' }, { property: 'og:title', content: 'We’ll be right back — CREVORA' }, { property: 'og:description', content: 'The CREVORA website is being updated.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  loader: async ({ context }) => {
+    let enabled = context.maintenanceEnabled;
+    if (enabled === undefined && typeof window !== "undefined") {
+      const response = await fetch("/api/cms/public-globals", { cache: "no-store" });
+      if (!response.ok) throw new Error("Maintenance page settings could not be loaded.");
+      const result = await response.json() as { globals?: { settings?: Record<string, string> } };
+      enabled = result.globals?.settings?.["showMaintenancePage"] === "true";
+    }
+    if (enabled !== true) throw notFound();
+    return { enabled: true };
+  },
+  head: ({ loaderData }) => loaderData?.enabled
+    ? ({ meta: [{ title: 'We’ll be right back — CREVORA' }, { name: 'description', content: 'The CREVORA website is being updated. We’ll be back shortly.' }, { name: 'robots', content: 'noindex, nofollow' }, { property: 'og:title', content: 'We’ll be right back — CREVORA' }, { property: 'og:description', content: 'The CREVORA website is being updated.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] })
+    : ({ meta: [{ title: 'Page not found — CREVORA' }] }),
   component: Maintenance,
 });
 

@@ -404,6 +404,7 @@ const globalFieldLabels: Record<string, string> = {
   bannerText: "Announcement banner text",
   bannerImage: "Announcement banner image",
   bannerVideo: "Announcement banner video",
+  showMaintenancePage: "Show maintenance page",
 };
 
 function mergeGlobalContent(
@@ -530,7 +531,9 @@ function FieldRows({
       {keys.map((key) => (
         <div className="ca-field-row" key={key}>
           <div className="ca-field-key">
-            {allowStructure ? (
+            {globalKey === "settings" && key === "showMaintenancePage" ? (
+              <span className="ca-field-key-label">Maintenance page visibility</span>
+            ) : allowStructure ? (
               <>
                 <label htmlFor={`ca-field-key-${globalKey ?? sectionId ?? "field"}-${key}`}>
                   {globalKey ? globalFieldLabels[key] ?? prettyKey(key) : "Field name"}
@@ -550,7 +553,20 @@ function FieldRows({
           </div>
           <div className="ca-field-value">
             <span>Value <em>{globalKey && globalListKind(key, globalKey) ? "Add, edit, or remove each item below" : key === "mediaItems" ? "Overrides for image/video cards in this section" : sectionId === "faq" && key === "items" ? "One FAQ per line: question | answer paragraph. Add another | for each new paragraph." : mediaKind(key) ? "Upload or choose media for this section" : "Use a new line for each link or item"}</em></span>
-            {globalKey && globalListKind(key, globalKey) ? (
+            {globalKey === "settings" && key === "showMaintenancePage" ? (
+              <div className="ca-maintenance-setting">
+                <label>
+                  <input
+                    aria-label="Show maintenance page"
+                    checked={entries[key] === "true"}
+                    onChange={(event) => onChange(key, event.target.checked ? "true" : "false")}
+                    type="checkbox"
+                  />
+                  <span>Show maintenance page</span>
+                </label>
+                <p>When off, /maintenance returns the same 404 as an unknown page. This does not put the rest of the site into maintenance mode.</p>
+              </div>
+            ) : globalKey && globalListKind(key, globalKey) ? (
               <CmsGlobalListField
                 kind={globalListKind(key, globalKey)!}
                 label={globalFieldLabels[key] ?? prettyKey(key)}
@@ -584,7 +600,7 @@ function FieldRows({
               />
             )}
           </div>
-          {allowStructure && <button
+          {allowStructure && !(globalKey === "settings" && key === "showMaintenancePage") && <button
             aria-label={`Delete ${key}`}
             className="ca-icon-button ca-remove-field"
             onClick={() => onDelete(key)}
@@ -1355,7 +1371,7 @@ export function CmsDashboard({ onLogout }: { onLogout: () => void }) {
                 <h1>{selection.kind === "page" ? pageMeta?.title : globalTitle}</h1>
                 <p className="ca-page-description">
                   {selection.kind === "page"
-                    ? <>Editing <code>{pageMeta?.route}</code><span className="ca-heading-divider">·</span>{sections.length} {sections.length === 1 ? "section" : "sections"}</>
+                    ? <>Editing <code>{pageMeta?.route}</code><span className="ca-heading-divider">·</span>{sections.length} {sections.length === 1 ? "section" : "sections"}{selection.id === "maintenance" && <><span className="ca-heading-divider">·</span>Shown only while “Show maintenance page” is on in Site settings</>}</>
                     : `Changes appear across the entire site.`}
                 </p>
               </div>

@@ -151,7 +151,7 @@ Website memberikan satu jalur informasi yang terstruktur, dari positioning, deta
 | `/privacy-policy` | Kebijakan privasi | Aktif |
 | `/terms` | Terms of service | Aktif |
 | `/pages/:slug` | Custom CMS page placeholder/route | Terbatas pada baseline |
-| `/maintenance` | Maintenance state | Aktif |
+| `/maintenance` | Halaman maintenance opsional, default OFF; noindex saat aktif | Toggle Site settings |
 | `/lumberjack` | Login dan dashboard CMS default; dapat dipindah melalui `ADMIN_PATH` | Protected |
 
 ### 6.1 Inventaris menu dan navigasi lengkap
@@ -755,7 +755,7 @@ Setiap route utama memiliki:
 - Robots metadata bila appropriate.
 - OG image pada route yang memilikinya.
 
-`/maintenance` wajib `noindex, nofollow`. `/pages/:slug` baseline memakai `noindex` sampai fitur title dan indexing diperluas.
+`/maintenance` default OFF dan memberikan 404 umum; saat diaktifkan dari Site settings, halaman tampil dengan `noindex, nofollow`. `/pages/:slug` baseline memakai `noindex` sampai fitur title dan indexing diperluas.
 
 Indexability dan struktur:
 
